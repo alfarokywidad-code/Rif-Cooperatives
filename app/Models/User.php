@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// استيراد الأدوات اللازمة
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +13,6 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    // الحقول التي يسمح Laravel بإضافتها أو تعديلها جماعياً
     protected $fillable = [
         'name',
         'email',
