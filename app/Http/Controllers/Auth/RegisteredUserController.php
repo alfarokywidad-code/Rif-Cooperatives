@@ -9,19 +9,20 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    // عرض صفحة التسجيل
     public function create(): View
     {
         return view('auth.register');
     }
 
+    // معالجة التسجيل
     public function store(Request $request): RedirectResponse
     {
-        // التحقق من صحة البيانات التي أدخلها المستخدم
+        // التحقق من البيانات
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
 
@@ -34,12 +35,10 @@ class RegisteredUserController extends Controller
                 'unique:users,email',
             ],
 
-            // رقم الهاتف إجباري لأنه غير قابل لـ NULL في قاعدة البيانات
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
+            'phone' => ['required', 'string', 'max:30'],
+
+            // السماح فقط بإنشاء حساب عميل أو تعاونية
+            'role' => ['required', 'in:customer,cooperative'],
 
             'password' => [
                 'required',
@@ -48,30 +47,32 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
-        // إنشاء حساب العميل
+        // إنشاء الحساب
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
+            'role' => $validated['role'],
 
-            // الدور يحدد من الخادم وليس من نموذج التسجيل
-            'role' => 'customer',
+            // العميل يُفعّل مباشرة، والتعاونية تنتظر موافقة المسؤول
+            'is_approved' => $validated['role'] === 'customer',
 
-            // العميل العادي لا يحتاج إلى موافقة المسؤول
-            'is_approved' => true,
-
-            // Laravel سيقوم بتشفير كلمة المرور بفضل hashed cast
+            // كلمة المرور تُشفّر عبر hashed cast في User model
             'password' => $validated['password'],
         ]);
 
-        // إطلاق حدث تسجيل المستخدم
+        // إطلاق حدث التسجيل
         event(new Registered($user));
 
-        // تسجيل دخول العميل مباشرة بعد إنشاء الحساب
+        // تسجيل دخول المستخدم
         Auth::login($user);
 
-        // إعادة توجيه العميل إلى لوحة التحكم
-        return redirect(route('dashboard', absolute: false));
+        // توجيه التعاونية إلى صفحة الانتظار
+        if ($user->role === 'cooperative') {
+            return redirect()->route('pending');
+        }
+        // توجيه العميل إلى لوحة التحكم
+        return redirect()->route('dashboard');
     }
 }
 
