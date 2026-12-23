@@ -1,4 +1,3 @@
-
 <x-app-layout>
 
     <div class="mx-auto max-w-5xl px-6 py-16">
@@ -13,8 +12,7 @@
                 </h1>
             </div>
 
-            <a href="{{ url('/products') }}"
-               class="text-sm font-semibold text-[#173D30] hover:text-[#A77A43]">
+            <a href="{{ url('/products') }}" class="text-sm font-semibold text-[#173D30] hover:text-[#A77A43]">
                 Continue Shopping
             </a>
         </div>
@@ -35,11 +33,9 @@
 
             <div class="rounded-3xl border border-[#E8E4D9] bg-white px-6 py-20 text-center">
                 <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#F1F3E9]">
-                    <svg class="h-9 w-9 text-[#173D30]" fill="none"
-                         stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              stroke-width="1.5"
-                              d="M3 3h2l2.2 11.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6"/>
+                    <svg class="h-9 w-9 text-[#173D30]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M3 3h2l2.2 11.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6" />
                     </svg>
                 </div>
 
@@ -52,27 +48,24 @@
                 </p>
 
                 <a href="{{ url('/products') }}"
-                   class="mt-7 inline-flex rounded-xl bg-[#173D30] px-8 py-4 font-bold text-white transition hover:bg-[#245B43]">
+                    class="mt-7 inline-flex rounded-xl bg-[#173D30] px-8 py-4 font-bold text-white transition hover:bg-[#245B43]">
                     Explore Products
                 </a>
             </div>
-
         @else
-
             <div class="grid gap-8 lg:grid-cols-[1fr_320px]">
 
                 <div class="space-y-5">
 
                     @foreach ($cart as $key => $item)
-
-                        <div class="flex flex-col gap-5 rounded-2xl border border-[#E8E4D9] bg-white p-5 sm:flex-row sm:items-center">
+                        <div
+                            class="flex flex-col gap-5 rounded-2xl border border-[#E8E4D9] bg-white p-5 sm:flex-row sm:items-center">
 
                             <div class="h-28 w-full shrink-0 overflow-hidden rounded-xl bg-[#F1F3E9] sm:w-28">
 
                                 @if (!empty($item['image']))
-                                    <img src="{{ asset('storage/' . $item['image']) }}"
-                                         alt="{{ $item['name'] }}"
-                                         class="h-full w-full object-cover">
+                                    <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}"
+                                        class="h-full w-full object-cover">
                                 @else
                                     <div class="flex h-full items-center justify-center text-sm text-gray-400">
                                         No image
@@ -97,31 +90,27 @@
 
                                 <div class="mt-4 flex flex-wrap items-center gap-4">
 
-                                    <form method="POST"
-                                          action="{{ route('cart.update', $key) }}"
-                                          class="flex items-center gap-2">
+                                    <form method="POST" action="{{ route('cart.update', $key) }}"
+                                        class="flex items-center gap-2">
                                         @csrf
                                         @method('PATCH')
 
-                                        <input type="number"
-                                               name="quantity"
-                                               value="{{ $item['quantity'] }}"
-                                               min="1"
-                                               class="w-20 rounded-lg border border-[#E5DFD0] px-3 py-2 text-center">
+                                        <input type="number" name="quantity" value="{{ $item['quantity'] }}"
+                                            min="1"
+                                            class="w-20 rounded-lg border border-[#E5DFD0] px-3 py-2 text-center">
 
                                         <button type="submit"
-                                                class="text-sm font-bold text-[#173D30] hover:text-[#A77A43]">
+                                            class="text-sm font-bold text-[#173D30] hover:text-[#A77A43]">
                                             Update
                                         </button>
                                     </form>
 
-                                    <form method="POST"
-                                          action="{{ route('cart.remove', $key) }}">
+                                    <form method="POST" action="{{ route('cart.remove', $key) }}">
                                         @csrf
                                         @method('DELETE')
 
                                         <button type="submit"
-                                                class="text-sm font-semibold text-red-600 hover:text-red-800">
+                                            class="text-sm font-semibold text-red-600 hover:text-red-800">
                                             Remove
                                         </button>
                                     </form>
@@ -135,7 +124,6 @@
                             </div>
 
                         </div>
-
                     @endforeach
 
                 </div>
@@ -164,21 +152,17 @@
                         Delivery fees and discounts will be calculated at checkout.
                     </p>
 
-                    <button type="button"
-                            disabled
-                            class="mt-7 w-full cursor-not-allowed rounded-xl bg-gray-300 px-5 py-4 font-bold text-gray-600">
-                        Checkout (Coming Soon)
-                    </button>
+                    <a href="{{ route('checkout.show') }}"
+                        class="mt-7 flex w-full items-center justify-center rounded-xl bg-[#173D30] px-5 py-4 font-bold text-white transition hover:bg-[#245541]">
+                        Proceed to Checkout
+                    </a>
 
-                    <form method="POST"
-                          action="{{ route('cart.clear') }}"
-                          class="mt-4">
+                    <form method="POST" action="{{ route('cart.clear') }}" class="mt-4">
                         @csrf
                         @method('DELETE')
 
-                        <button type="submit"
-                                onclick="return confirm('Are you sure you want to empty your cart?')"
-                                class="w-full py-3 text-sm font-semibold text-red-600 hover:text-red-800">
+                        <button type="submit" onclick="return confirm('Are you sure you want to empty your cart?')"
+                            class="w-full py-3 text-sm font-semibold text-red-600 hover:text-red-800">
                             Clear Cart
                         </button>
                     </form>

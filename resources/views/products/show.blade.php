@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <section class="min-h-screen bg-[#F8F6EF]">
 
@@ -6,24 +5,17 @@
 
             {{-- Breadcrumb --}}
             <div class="mb-10 flex flex-wrap items-center gap-3 text-sm text-[#738078]">
-                <a href="{{ url('/') }}" class="transition hover:text-[#173D30]">
-                    Home
-                </a>
+                <a href="{{ url('/') }}" class="transition hover:text-[#173D30]">Home</a>
                 <span>/</span>
-                <a href="{{ route('products.index') }}" class="transition hover:text-[#173D30]">
-                    Shop
-                </a>
+                <a href="{{ route('products.index') }}" class="transition hover:text-[#173D30]">Shop</a>
                 <span>/</span>
-                <span class="font-medium text-[#173D30]">
-                    {{ $product->name }}
-                </span>
+                <span class="font-medium text-[#173D30]">{{ $product->name }}</span>
             </div>
 
             <div class="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
 
                 {{-- Product Image --}}
                 <div class="overflow-hidden rounded-[2rem] bg-[#EAE7DA]">
-
                     @if($product->image)
                         <img
                             src="{{ asset('storage/' . $product->image) }}"
@@ -38,7 +30,6 @@
                             </p>
                         </div>
                     @endif
-
                 </div>
 
                 {{-- Product Information --}}
@@ -56,9 +47,7 @@
                         <span class="text-3xl font-semibold text-[#173D30]">
                             {{ number_format((float) $product->price, 2) }}
                         </span>
-                        <span class="text-lg font-medium text-[#738078]">
-                            MAD
-                        </span>
+                        <span class="text-lg font-medium text-[#738078]">MAD</span>
                     </div>
 
                     <div class="mb-8 h-px bg-[#DEDCCF]"></div>
@@ -88,7 +77,6 @@
 
                     {{-- Cooperative --}}
                     <div class="mb-10 rounded-2xl border border-[#E3E0D4] bg-white/70 p-6">
-
                         <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A47B45]">
                             Made with care by
                         </p>
@@ -105,20 +93,52 @@
                             href="{{ route('cooperatives.show', $product->cooperative) }}"
                             class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#477A55] transition hover:text-[#173D30]"
                         >
-                            Discover this cooperative
-                            <span>→</span>
+                            Discover this cooperative →
                         </a>
-
                     </div>
 
                     {{-- Add to Cart --}}
-                    <button
-                        type="button"
-                        disabled
-                        class="w-full cursor-not-allowed rounded-full bg-[#173D30] px-8 py-5 text-base font-semibold text-white opacity-80"
-                    >
-                        Add to cart — Coming soon
-                    </button>
+                    @if($product->stock > 0)
+
+                        <form method="POST" action="{{ route('cart.products.add', $product) }}">
+                            @csrf
+
+                            <div class="mb-5">
+                                <label for="quantity" class="mb-2 block text-sm font-semibold text-[#173D30]">
+                                    Quantity
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="quantity"
+                                    name="quantity"
+                                    value="1"
+                                    min="1"
+                                    max="{{ $product->stock }}"
+                                    required
+                                    class="w-28 rounded-xl border border-[#DEDCCF] bg-white px-4 py-3 text-center text-[#173D30] focus:border-[#477A55] focus:ring-[#477A55]"
+                                >
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="w-full rounded-full bg-[#173D30] px-8 py-5 text-base font-semibold text-white transition hover:bg-[#285B46]"
+                            >
+                                Add to Cart
+                            </button>
+                        </form>
+
+                    @else
+
+                        <button
+                            type="button"
+                            disabled
+                            class="w-full cursor-not-allowed rounded-full bg-gray-400 px-8 py-5 text-base font-semibold text-white"
+                        >
+                            Currently Unavailable
+                        </button>
+
+                    @endif
 
                     <p class="mt-4 text-center text-xs text-[#89948A]">
                         Secure shopping · Cash on delivery
