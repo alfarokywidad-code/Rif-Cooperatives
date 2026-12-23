@@ -6,6 +6,8 @@ use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CooperativeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+
 // Homepage
 Route::get('/', function () {
     return view('welcome');
@@ -70,5 +72,20 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/cart', [CartController::class, 'clear'])
         ->name('cart.clear');
+    // Checkout
+    Route::get('/checkout', [CheckoutController::class, 'show'])
+        ->name('checkout.show');
+
+    Route::post('/checkout/promo', [CheckoutController::class, 'applyPromo'])
+        ->name('checkout.promo.apply');
+
+    Route::delete('/checkout/promo', [CheckoutController::class, 'removePromo'])
+        ->name('checkout.promo.remove');
+        
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])
+        ->name('checkout.success');
 });
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
