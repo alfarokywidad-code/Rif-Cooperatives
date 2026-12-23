@@ -53,18 +53,31 @@
         {{-- Account Actions --}}
         <div class="flex items-center gap-4">
 
-            <a href="{{ url('/cart') }}"
-               aria-label="Shopping cart"
-               class="flex h-12 w-12 items-center justify-center rounded-xl border border-[#E5DFD0] text-[#173D30] transition hover:border-[#A7C957] hover:bg-[#E9EFE5] lg:h-14 lg:w-14">
+            {{-- Shopping Cart --}}
+            @php
+                $headerCartCount = collect(session('cart', []))->sum('quantity');
+            @endphp
 
-                <svg class="h-6 w-6 lg:h-7 lg:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                    <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"
-                          stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="10" cy="20" r="1"/>
-                    <circle cx="18" cy="20" r="1"/>
+            <button
+                type="button"
+                x-data
+                x-on:click="$dispatch('open-cart')"
+                aria-label="Open shopping cart"
+                class="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#F8F6EF] text-[#173D30] transition hover:bg-[#EDEFE5]"
+            >
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                        d="M3 3h2l2.4 12.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6" />
+                    <circle cx="10" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
                 </svg>
 
-            </a>
+                @if($headerCartCount > 0)
+                    <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A7C957] px-1 text-[10px] font-bold text-[#173D30]">
+                        {{ $headerCartCount }}
+                    </span>
+                @endif
+            </button>
 
             @auth
 

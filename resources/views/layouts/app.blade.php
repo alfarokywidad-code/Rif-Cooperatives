@@ -15,7 +15,7 @@
 <body class="min-h-screen bg-[#F8F4EA] font-sans text-[#2D3748] antialiased">
     {{-- Website Header --}}
     <x-site-header />
-
+    <x-cart-sidebar />
     {{-- Page Content --}}
     <main class="min-h-[60vh]">
         {{ $slot }}

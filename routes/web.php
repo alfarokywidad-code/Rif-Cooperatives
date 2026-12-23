@@ -5,7 +5,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CooperativeController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\CartController;
 // Homepage
 Route::get('/', function () {
     return view('welcome');
@@ -51,4 +51,24 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 });
 
+// Shopping Cart
+Route::middleware('auth')->group(function () {
+
+    Route::get('/cart', [CartController::class, 'index'])
+        ->name('cart.index');
+
+    Route::post('/cart/products/{product}', [CartController::class, 'addProduct'])
+        ->name('cart.products.add');
+
+    Route::post('/cart/baskets/{basket}', [CartController::class, 'addBasket'])
+        ->name('cart.baskets.add');
+    Route::patch('/cart/{key}', [CartController::class, 'update'])
+        ->name('cart.update');
+
+    Route::delete('/cart/{key}', [CartController::class, 'remove'])
+        ->name('cart.remove');
+
+    Route::delete('/cart', [CartController::class, 'clear'])
+        ->name('cart.clear');
+});
 require __DIR__.'/auth.php';
