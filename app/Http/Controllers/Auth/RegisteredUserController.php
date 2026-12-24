@@ -13,19 +13,17 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    // عرض صفحة التسجيل
+    // Display the registration page
     public function create(): View
     {
         return view('auth.register');
     }
 
-    // معالجة التسجيل
+    // Handle user registration
     public function store(Request $request): RedirectResponse
     {
-        // التحقق من البيانات
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-
             'email' => [
                 'required',
                 'string',
@@ -34,12 +32,8 @@ class RegisteredUserController extends Controller
                 'max:255',
                 'unique:users,email',
             ],
-
             'phone' => ['required', 'string', 'max:30'],
-
-            // السماح فقط بإنشاء حساب عميل أو تعاونية
             'role' => ['required', 'in:customer,cooperative'],
-
             'password' => [
                 'required',
                 'confirmed',
@@ -47,32 +41,24 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
-        // إنشاء الحساب
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'role' => $validated['role'],
-
-            // العميل يُفعّل مباشرة، والتعاونية تنتظر موافقة المسؤول
             'is_approved' => $validated['role'] === 'customer',
-
-            // كلمة المرور تُشفّر عبر hashed cast في User model
             'password' => $validated['password'],
         ]);
 
-        // إطلاق حدث التسجيل
         event(new Registered($user));
 
-        // تسجيل دخول المستخدم
         Auth::login($user);
 
-        // توجيه التعاونية إلى صفحة الانتظار
+        // Cooperatives must complete their profile before approval
         if ($user->role === 'cooperative') {
-            return redirect()->route('pending');
+            return redirect()->route('cooperative.setup');
         }
-        // توجيه العميل إلى لوحة التحكم
+
         return redirect()->route('dashboard');
     }
 }
-
