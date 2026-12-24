@@ -1,1 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+
 @import "tailwindcss";
+
+@theme {
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Playfair Display", Georgia, serif;
+
+    --color-rif-ocean: #123B4A;
+    --color-rif-teal: #168C91;
+    --color-rif-seafoam: #A8DCD3;
+    --color-rif-olive: #66834D;
+    --color-rif-ivory: #F5F0E6;
+    --color-rif-sand: #D6B98C;
+    --color-rif-terracotta: #D77B61;
+
+    --color-rif-ink: #263B40;
+    --color-rif-muted: #68797B;
+    --color-rif-line: #E2E9E6;
+    --color-rif-surface: #FFFFFF;
+}
+
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        @apply min-h-screen bg-rif-ivory font-sans text-rif-ink antialiased;
+        font-size: 15px;
+        line-height: 1.65;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply text-rif-ocean;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    button,
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+        @apply transition-colors duration-200;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        @apply outline-none ring-2 ring-rif-teal ring-offset-2;
+    }
+
+    img {
+        @apply max-w-full;
+    }
+
+    ::selection {
+        background: #A8DCD3;
+        color: #123B4A;
+    }
+}
+
+
+@layer components {
+    .rif-container {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .rif-section {
+        @apply py-14 sm:py-16 lg:py-20;
+    }
+
+    .rif-eyebrow {
+        @apply text-xs font-bold uppercase tracking-[0.18em] text-rif-teal;
+    }
+
+    .rif-section-title {
+        @apply mt-3 text-3xl font-semibold leading-tight tracking-tight text-rif-ocean sm:text-4xl;
+    }
+
+    .rif-section-description {
+        @apply mt-3 max-w-2xl text-sm leading-7 text-rif-muted sm:text-base;
+    }
+
+    /* =====================================================
+       BUTTONS
+       ===================================================== */
+
+    .rif-btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rif-ocean px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-rif-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rif-teal focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .rif-btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rif-line bg-white px-5 py-3 text-sm font-semibold text-rif-ocean transition duration-200 hover:border-rif-teal hover:bg-rif-seafoam/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rif-teal focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .rif-btn-accent {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rif-teal px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-rif-ocean focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rif-teal focus-visible:ring-offset-2;
+    }
+
+    /* =====================================================
+       CARDS
+       ===================================================== */
+
+    .rif-card {
+        @apply rounded-2xl border border-rif-line bg-white shadow-sm transition duration-200;
+    }
+
+    .rif-card-hover {
+        @apply hover:-translate-y-1 hover:shadow-lg;
+    }
+
+    /* =====================================================
+       FORMS
+       ===================================================== */
+
+    .rif-input {
+        @apply w-full rounded-xl border border-rif-line bg-white px-4 py-3 text-sm text-rif-ink placeholder:text-slate-400 transition duration-200 focus:border-rif-teal focus:outline-none focus:ring-2 focus:ring-rif-teal/15;
+    }
+
+    .rif-label {
+        @apply mb-2 block text-sm font-semibold text-rif-ocean;
+    }
+
+    .rif-help {
+        @apply mt-1.5 text-xs leading-5 text-rif-muted;
+    }
+
+    /* =====================================================
+       BADGES
+       ===================================================== */
+
+    .rif-badge {
+        @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+    }
+
+    .rif-badge-success {
+        @apply bg-rif-seafoam/40 text-rif-ocean;
+    }
+
+    .rif-badge-warning {
+        @apply bg-rif-sand/30 text-rif-ocean;
+    }
+
+    .rif-badge-danger {
+        @apply bg-rif-terracotta/10 text-[#A34E38];
+    }
+}
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+
+@layer utilities {
+    .font-display {
+        font-family: var(--font-display);
+    }
+
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .rif-no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .rif-no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}
