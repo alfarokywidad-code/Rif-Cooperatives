@@ -11,6 +11,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CooperativeSetupController;
 use App\Http\Controllers\Admin\CooperativeApprovalController;
+use App\Http\Controllers\Cooperative\ProductManagementController;
 
 // Homepage
 Route::get('/', function () {
@@ -50,6 +51,31 @@ Route::middleware(['auth', 'role:cooperative'])->group(function () {
     Route::post('/cooperative/setup', [CooperativeSetupController::class, 'store'])
         ->name('cooperative.setup.store');
 });
+
+// Cooperative Product Management
+Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
+    ->prefix('cooperative')
+    ->name('cooperative.')
+    ->group(function () {
+
+        Route::get('/products', [ProductManagementController::class, 'index'])
+            ->name('products.index');
+
+        Route::get('/products/create', [ProductManagementController::class, 'create'])
+            ->name('products.create');
+
+        Route::post('/products', [ProductManagementController::class, 'store'])
+            ->name('products.store');
+
+        Route::get('/products/{product}/edit', [ProductManagementController::class, 'edit'])
+            ->name('products.edit');
+
+        Route::put('/products/{product}', [ProductManagementController::class, 'update'])
+            ->name('products.update');
+
+        Route::delete('/products/{product}', [ProductManagementController::class, 'destroy'])
+            ->name('products.destroy');
+    });
 
 
 // Cooperative Pending Approval
