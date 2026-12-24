@@ -12,6 +12,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CooperativeSetupController;
 use App\Http\Controllers\Admin\CooperativeApprovalController;
 use App\Http\Controllers\Cooperative\ProductManagementController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Cooperative\OrderManagementController;
 
 // Homepage
 Route::get('/', function () {
@@ -75,6 +77,14 @@ Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
 
         Route::delete('/products/{product}', [ProductManagementController::class, 'destroy'])
             ->name('products.destroy');
+        Route::get('/orders', [OrderManagementController::class, 'index'])
+            ->name('orders.index');
+
+        Route::get('/orders/{order}', [OrderManagementController::class, 'show'])
+            ->name('orders.show');
+
+        Route::patch('/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])
+            ->name('orders.updateStatus');
     });
 
 
@@ -135,6 +145,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])
         ->name('checkout.success');
+
+    // Customer orders
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
+
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->name('orders.cancel');
 });
 
 // Admin - Cooperative Approvals

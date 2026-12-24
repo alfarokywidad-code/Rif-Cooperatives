@@ -18,6 +18,7 @@ class OrderItem extends Model
         'item_name',
         'unit_price',
         'quantity',
+        'stock_snapshot',
     ];
 
     // تحويل البيانات إلى أنواع مناسبة
@@ -26,6 +27,7 @@ class OrderItem extends Model
         return [
             'unit_price' => 'decimal:2',
             'quantity' => 'integer',
+            'stock_snapshot' => 'array',
         ];
     }
 
@@ -47,4 +49,3 @@ class OrderItem extends Model
         return $this->belongsTo(Basket::class);
     }
 }
-

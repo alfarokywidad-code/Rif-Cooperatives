@@ -399,401 +399,415 @@ class CheckoutController extends Controller
     /**
      * Place the order and update inventory.
      */
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'shipping_zone_id' => [
-                'required',
-                'integer',
-                'exists:shipping_zones,id',
-            ],
-
-            'is_gift' => [
-                'nullable',
-                'boolean',
-            ],
-
-            'delivery_address' => [
-                'required_unless:is_gift,1',
-                'nullable',
-                'string',
-                'max:2000',
-            ],
-
-            'recipient_name' => [
-                'required_if:is_gift,1',
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'recipient_phone' => [
-                'required_if:is_gift,1',
-                'nullable',
-                'string',
-                'max:30',
-            ],
-
-            'recipient_address' => [
-                'required_if:is_gift,1',
-                'nullable',
-                'string',
-                'max:2000',
-            ],
-
-            'gift_message' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-        ]);
-
-        $isGift = (bool) ($validated['is_gift'] ?? false);
-
-        if (! $isGift) {
-            $validated['recipient_name'] = null;
-            $validated['recipient_phone'] = null;
-            $validated['recipient_address'] = null;
-            $validated['gift_message'] = null;
-        }
-
-        $order = DB::transaction(function () use (
-            $request,
-            $validated,
-            $isGift
-        ) {
-
-            /*
-             * Get fresh cart information.
-             */
-            $cartData = $this->getCartDetails($request);
-
-            if (isset($cartData['error'])) {
-                throw ValidationException::withMessages([
-                    'cart' => $cartData['error'],
-                ]);
-            }
-
-            $lines = $cartData['lines'];
-            $subtotal = (float) $cartData['subtotal'];
-
-            /*
-             * Verify cooperative approval.
-             */
-            $cooperativeIsApproved = Cooperative::where(
-                'id',
-                $cartData['cooperative_id']
-            )
-                ->whereHas('user', function ($query) {
-                    $query->where('is_approved', true);
-                })
-                ->exists();
-
-            if (! $cooperativeIsApproved) {
-                throw ValidationException::withMessages([
-                    'cart' => 'This cooperative is not currently approved.',
-                ]);
-            }
-
-            /*
-             * Verify shipping zone.
-             */
-            $shippingZone = ShippingZone::where('is_active', true)
-                ->lockForUpdate()
-                ->find($validated['shipping_zone_id']);
-
-            if (! $shippingZone) {
-                throw ValidationException::withMessages([
-                    'shipping_zone_id' => 'The selected shipping zone is unavailable.',
-                ]);
-            }
-
-            $deliveryFee = $subtotal >= 500
-                ? 0
-                : (float) $shippingZone->delivery_fee;
-
-            /*
-             * Calculate required stock for all cart items.
-             */
-            $requiredStock = [];
-
-            foreach ($lines as $line) {
-
-                if ($line['type'] === 'product') {
-
-                    $productId = (int) $line['id'];
-
-                    $requiredStock[$productId] =
-                        ($requiredStock[$productId] ?? 0) +
-                        (int) $line['quantity'];
-
-                } else {
-
-                    $basket = Basket::with('products')
-                        ->where('is_active', true)
-                        ->find($line['id']);
-
-                    if (
-                        ! $basket ||
-                        $basket->products->isEmpty()
-                    ) {
-                        throw ValidationException::withMessages([
-                            'cart' => 'A gift basket is no longer available.',
-                        ]);
-                    }
-
-                    foreach ($basket->products as $product) {
-
-                        if (
-                            ! $product->is_active ||
-                            (int) $product->cooperative_id !== (int) $basket->cooperative_id ||
-                            (int) $product->pivot->quantity < 1
-                        ) {
-                            throw ValidationException::withMessages([
-                                'cart' => 'A product in a gift basket is no longer available.',
-                            ]);
-                        }
-
-                        $productId = (int) $product->id;
-
-                        $needed = (int) $product->pivot->quantity *
-                            (int) $line['quantity'];
-
-                        $requiredStock[$productId] =
-                            ($requiredStock[$productId] ?? 0) +
-                            $needed;
-                    }
-                }
-            }
-
-            /*
-             * Lock all required product rows.
-             */
-            $products = Product::whereIn(
-                'id',
-                array_keys($requiredStock)
-            )
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            /*
-             * Check stock, activity and cooperative ownership.
-             */
-            foreach ($requiredStock as $productId => $needed) {
-
-                $product = $products->get($productId);
-
-                if (
-                    ! $product ||
-                    ! $product->is_active ||
-                    (int) $product->cooperative_id !== (int) $cartData['cooperative_id'] ||
-                    (int) $product->stock < $needed
-                ) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'There is not enough stock to complete your order.',
-                    ]);
-                }
-            }
-
-            /*
-             * Re-check promo code.
-             */
-            $promoCode = null;
-            $discount = 0;
-
-            $savedCode = $request->session()->get('promo_code');
-
-            if ($savedCode) {
-
-                $promoCode = PromoCode::whereRaw(
-                    'UPPER(code) = ?',
-                    [strtoupper($savedCode)]
-                )
-                    ->lockForUpdate()
-                    ->first();
-
-                if (
-                    ! $promoCode ||
-                    ! $this->isPromoCodeValid(
-                        $promoCode,
-                        $subtotal
-                    )
-                ) {
-                    throw ValidationException::withMessages([
-                        'promo_code' => 'The promo code is no longer valid.',
-                    ]);
-                }
-
-                $discount = $this->calculateDiscount(
-                    $promoCode,
-                    $subtotal
-                );
-            }
-
-            $total = round(
-                $subtotal - $discount + $deliveryFee,
-                2
-            );
-
-            /*
-             * Create order.
-             */
-            $order = Order::create([
-
-                'reference' => 'TEMP-' . Str::uuid(),
-
-                'user_id' => $request->user()->id,
-
-                'cooperative_id' => $cartData['cooperative_id'],
-
-                'shipping_zone_id' => $shippingZone->id,
-
-                'promo_code_id' => $promoCode?->id,
-
-                'recipient_name' => $isGift
-                    ? $validated['recipient_name']
-                    : null,
-
-                'recipient_phone' => $isGift
-                    ? $validated['recipient_phone']
-                    : null,
-
-                'delivery_address' => $isGift
-                    ? $validated['recipient_address']
-                    : $validated['delivery_address'],
-
-                'is_gift' => $isGift,
-
-                'gift_message' => $isGift
-                    ? ($validated['gift_message'] ?? null)
-                    : null,
-
-                'subtotal' => $subtotal,
-
-                'discount' => $discount,
-
-                'delivery_fee' => $deliveryFee,
-
-                'total' => $total,
-
-                'status' => 'pending',
-            ]);
-
-            /*
-             * Generate final order reference.
-             */
-            $order->update([
-                'reference' => 'CMD-' .
-                    now()->format('Y') .
-                    '-' .
-                    str_pad(
-                        (string) $order->id,
-                        6,
-                        '0',
-                        STR_PAD_LEFT
-                    ),
-            ]);
-
-            /*
-             * Create order items.
-             */
-            foreach ($lines as $line) {
-
-                if ($line['type'] === 'product') {
-
-                    $product = $products->get(
-                        (int) $line['id']
-                    );
-
-                    $order->items()->create([
-
-                        'product_id' => $product->id,
-
-                        'basket_id' => null,
-
-                        'item_name' => $product->name,
-
-                        'unit_price' => $product->price,
-
-                        'quantity' => $line['quantity'],
-                    ]);
-
-                } else {
-
-                    $basket = Basket::where('is_active', true)
-                        ->find($line['id']);
-
-                    if (! $basket) {
-                        throw ValidationException::withMessages([
-                            'cart' => 'A gift basket is no longer available.',
-                        ]);
-                    }
-
-                    $order->items()->create([
-
-                        'product_id' => null,
-
-                        'basket_id' => $basket->id,
-
-                        'item_name' => $basket->name,
-
-                        'unit_price' => $basket->price,
-
-                        'quantity' => $line['quantity'],
-                    ]);
-                }
-            }
-
-            /*
-             * Deduct stock.
-             */
-            foreach ($requiredStock as $productId => $needed) {
-
-                $products->get($productId)->decrement(
-                    'stock',
-                    $needed
-                );
-            }
-
-            /*
-             * Update promo usage.
-             */
-            if ($promoCode) {
-                $promoCode->increment('used_count');
-            }
-
-            /*
-             * Update customer's phone number.
-             */
-            $request->user()->update([
-                'phone' => $validated['phone'],
-            ]);
-
-            return $order;
-        }, 3);
+    
+public function store(Request $request): RedirectResponse
+{
+    $validated = $request->validate([
+        'phone' => [
+            'required',
+            'string',
+            'max:30',
+        ],
+
+        'shipping_zone_id' => [
+            'required',
+            'integer',
+            'exists:shipping_zones,id',
+        ],
+
+        'is_gift' => [
+            'nullable',
+            'boolean',
+        ],
+
+        'delivery_address' => [
+            'required_unless:is_gift,1',
+            'nullable',
+            'string',
+            'max:2000',
+        ],
+
+        'recipient_name' => [
+            'required_if:is_gift,1',
+            'nullable',
+            'string',
+            'max:255',
+        ],
+
+        'recipient_phone' => [
+            'required_if:is_gift,1',
+            'nullable',
+            'string',
+            'max:30',
+        ],
+
+        'recipient_address' => [
+            'required_if:is_gift,1',
+            'nullable',
+            'string',
+            'max:2000',
+        ],
+
+        'gift_message' => [
+            'nullable',
+            'string',
+            'max:200',
+        ],
+    ]);
+
+    $isGift = (bool) ($validated['is_gift'] ?? false);
+
+    if (! $isGift) {
+        $validated['recipient_name'] = null;
+        $validated['recipient_phone'] = null;
+        $validated['recipient_address'] = null;
+        $validated['gift_message'] = null;
+    }
+
+    $order = DB::transaction(function () use (
+        $request,
+        $validated,
+        $isGift
+    ) {
 
         /*
-         * Clear cart after successful transaction.
+         * Get fresh cart information.
          */
-        $request->session()->forget([
-            'cart',
-            'promo_code',
-            'open_cart',
+        $cartData = $this->getCartDetails($request);
+
+        if (isset($cartData['error'])) {
+            throw ValidationException::withMessages([
+                'cart' => $cartData['error'],
+            ]);
+        }
+
+        $lines = $cartData['lines'];
+        $subtotal = (float) $cartData['subtotal'];
+
+        /*
+         * Verify cooperative approval.
+         */
+        $cooperativeIsApproved = Cooperative::where(
+            'id',
+            $cartData['cooperative_id']
+        )
+            ->whereHas('user', function ($query) {
+                $query->where('is_approved', true);
+            })
+            ->exists();
+
+        if (! $cooperativeIsApproved) {
+            throw ValidationException::withMessages([
+                'cart' => 'This cooperative is not currently approved.',
+            ]);
+        }
+
+        /*
+         * Verify shipping zone.
+         */
+        $shippingZone = ShippingZone::where('is_active', true)
+            ->lockForUpdate()
+            ->find($validated['shipping_zone_id']);
+
+        if (! $shippingZone) {
+            throw ValidationException::withMessages([
+                'shipping_zone_id' => 'The selected shipping zone is unavailable.',
+            ]);
+        }
+
+        $deliveryFee = $subtotal >= 500
+            ? 0
+            : (float) $shippingZone->delivery_fee;
+
+        /*
+         * Calculate required stock and save stock snapshots.
+         */
+        $requiredStock = [];
+        $stockSnapshots = [];
+
+        foreach ($lines as $lineKey => $line) {
+
+            if ($line['type'] === 'product') {
+
+                $productId = (int) $line['id'];
+                $quantity = (int) $line['quantity'];
+
+                $requiredStock[$productId] =
+                    ($requiredStock[$productId] ?? 0) + $quantity;
+
+                $stockSnapshots[$lineKey] = [
+                    (string) $productId => $quantity,
+                ];
+
+            } else {
+
+                $basket = Basket::with('products')
+                    ->where('is_active', true)
+                    ->find($line['id']);
+
+                if (
+                    ! $basket ||
+                    $basket->products->isEmpty()
+                ) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'A gift basket is no longer available.',
+                    ]);
+                }
+
+                $basketSnapshot = [];
+
+                foreach ($basket->products as $product) {
+
+                    if (
+                        ! $product->is_active ||
+                        (int) $product->cooperative_id !== (int) $basket->cooperative_id ||
+                        (int) $product->pivot->quantity < 1
+                    ) {
+                        throw ValidationException::withMessages([
+                            'cart' => 'A product in a gift basket is no longer available.',
+                        ]);
+                    }
+
+                    $productId = (int) $product->id;
+
+                    $needed = (int) $product->pivot->quantity *
+                        (int) $line['quantity'];
+
+                    $requiredStock[$productId] =
+                        ($requiredStock[$productId] ?? 0) + $needed;
+
+                    $basketSnapshot[(string) $productId] =
+                        ($basketSnapshot[(string) $productId] ?? 0) + $needed;
+                }
+
+                $stockSnapshots[$lineKey] = $basketSnapshot;
+            }
+        }
+
+        /*
+         * Lock all required product rows.
+         */
+        $products = Product::whereIn(
+            'id',
+            array_keys($requiredStock)
+        )
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        /*
+         * Check stock, activity and cooperative ownership.
+         */
+        foreach ($requiredStock as $productId => $needed) {
+
+            $product = $products->get($productId);
+
+            if (
+                ! $product ||
+                ! $product->is_active ||
+                (int) $product->cooperative_id !== (int) $cartData['cooperative_id'] ||
+                (int) $product->stock < $needed
+            ) {
+                throw ValidationException::withMessages([
+                    'cart' => 'There is not enough stock to complete your order.',
+                ]);
+            }
+        }
+
+        /*
+         * Re-check promo code.
+         */
+        $promoCode = null;
+        $discount = 0;
+
+        $savedCode = $request->session()->get('promo_code');
+
+        if ($savedCode) {
+
+            $promoCode = PromoCode::whereRaw(
+                'UPPER(code) = ?',
+                [strtoupper($savedCode)]
+            )
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                ! $promoCode ||
+                ! $this->isPromoCodeValid($promoCode, $subtotal)
+            ) {
+                throw ValidationException::withMessages([
+                    'promo_code' => 'The promo code is no longer valid.',
+                ]);
+            }
+
+            $discount = $this->calculateDiscount(
+                $promoCode,
+                $subtotal
+            );
+        }
+
+        $total = round(
+            $subtotal - $discount + $deliveryFee,
+            2
+        );
+
+        /*
+         * Create order.
+         */
+        $order = Order::create([
+
+            'reference' => 'TEMP-' . Str::uuid(),
+
+            'user_id' => $request->user()->id,
+
+            'cooperative_id' => $cartData['cooperative_id'],
+
+            'shipping_zone_id' => $shippingZone->id,
+
+            'promo_code_id' => $promoCode?->id,
+
+            'recipient_name' => $isGift
+                ? $validated['recipient_name']
+                : null,
+
+            'recipient_phone' => $isGift
+                ? $validated['recipient_phone']
+                : null,
+
+            'delivery_address' => $isGift
+                ? $validated['recipient_address']
+                : $validated['delivery_address'],
+
+            'is_gift' => $isGift,
+
+            'gift_message' => $isGift
+                ? ($validated['gift_message'] ?? null)
+                : null,
+
+            'subtotal' => $subtotal,
+
+            'discount' => $discount,
+
+            'delivery_fee' => $deliveryFee,
+
+            'total' => $total,
+
+            'status' => 'pending',
         ]);
 
-        return redirect()
-            ->route('checkout.success', $order)
-            ->with('success', 'Your order has been placed successfully.');
-    }
+        /*
+         * Generate final order reference.
+         */
+        $order->update([
+            'reference' => 'CMD-' .
+                now()->format('Y') .
+                '-' .
+                str_pad(
+                    (string) $order->id,
+                    6,
+                    '0',
+                    STR_PAD_LEFT
+                ),
+        ]);
+
+        /*
+         * Create order items with stock snapshots.
+         */
+        foreach ($lines as $lineKey => $line) {
+
+            if ($line['type'] === 'product') {
+
+                $product = $products->get(
+                    (int) $line['id']
+                );
+
+                $order->items()->create([
+
+                    'product_id' => $product->id,
+
+                    'basket_id' => null,
+
+                    'item_name' => $product->name,
+
+                    'unit_price' => $product->price,
+
+                    'quantity' => $line['quantity'],
+
+                    'stock_snapshot' => $stockSnapshots[$lineKey],
+                ]);
+
+            } else {
+
+                $basket = Basket::where('is_active', true)
+                    ->find($line['id']);
+
+                if (! $basket) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'A gift basket is no longer available.',
+                    ]);
+                }
+
+                $order->items()->create([
+
+                    'product_id' => null,
+
+                    'basket_id' => $basket->id,
+
+                    'item_name' => $basket->name,
+
+                    'unit_price' => $basket->price,
+
+                    'quantity' => $line['quantity'],
+
+                    'stock_snapshot' => $stockSnapshots[$lineKey],
+                ]);
+            }
+        }
+
+        /*
+         * Deduct stock.
+         */
+        foreach ($requiredStock as $productId => $needed) {
+
+            $products->get($productId)->decrement(
+                'stock',
+                $needed
+            );
+        }
+
+        /*
+         * Update promo usage.
+         */
+        if ($promoCode) {
+            $promoCode->increment('used_count');
+        }
+
+        /*
+         * Update customer's phone number.
+         */
+        $request->user()->update([
+            'phone' => $validated['phone'],
+        ]);
+
+        return $order;
+
+    }, 3);
+
+    /*
+     * Clear cart after successful transaction.
+     */
+    $request->session()->forget([
+        'cart',
+        'promo_code',
+        'open_cart',
+    ]);
+
+    return redirect()
+        ->route('checkout.success', $order)
+        ->with('success', 'Your order has been placed successfully.');
+}
+
 
     /**
      * Display order confirmation page.
