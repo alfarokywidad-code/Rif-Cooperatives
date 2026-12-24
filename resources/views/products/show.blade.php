@@ -1,169 +1,311 @@
+
 <x-app-layout>
-    <section class="min-h-screen bg-[#F8F6EF]">
+    <div class="min-h-screen bg-[#F5F0E6]">
 
-        <div class="mx-auto max-w-7xl px-6 py-12 md:py-20">
-
-            {{-- Breadcrumb --}}
-            <div class="mb-10 flex flex-wrap items-center gap-3 text-sm text-[#738078]">
-                <a href="{{ url('/') }}" class="transition hover:text-[#173D30]">Home</a>
-                <span>/</span>
-                <a href="{{ route('products.index') }}" class="transition hover:text-[#173D30]">Shop</a>
-                <span>/</span>
-                <span class="font-medium text-[#173D30]">{{ $product->name }}</span>
+        {{-- Breadcrumb --}}
+        <div class="border-b border-[#123B4A]/10">
+            <div class="rif-container flex items-center gap-3 py-5 text-xs font-medium tracking-wide text-[#68797B]">
+                <a href="/" class="transition hover:text-[#168C91]">
+                    Home
+                </a>
+                <span class="text-[#D6B98C]">/</span>
+                <a href="{{ route('products.index') }}" class="transition hover:text-[#168C91]">
+                    Collection
+                </a>
+                <span class="text-[#D6B98C]">/</span>
+                <span class="max-w-[180px] truncate text-[#123B4A]">
+                    {{ $product->name }}
+                </span>
             </div>
+        </div>
 
-            <div class="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
+        {{-- Main product section --}}
+        <section class="rif-container py-10 sm:py-14 lg:py-20">
 
-                {{-- Product Image --}}
-                <div class="overflow-hidden rounded-[2rem] bg-[#EAE7DA]">
-                    @if($product->image)
-                        <img
-                            src="{{ asset('storage/' . $product->image) }}"
-                            alt="{{ $product->name }}"
-                            class="h-[420px] w-full object-cover md:h-[600px]"
-                        >
-                    @else
-                        <div class="flex h-[420px] flex-col items-center justify-center gap-5 bg-[#EAE7DA] md:h-[600px]">
-                            <span class="text-8xl">🌿</span>
-                            <p class="font-serif text-xl text-[#718071]">
-                                A little piece of the Rif
-                            </p>
+            <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 xl:gap-20">
+
+                {{-- Image composition --}}
+                <div class="relative">
+
+                    {{-- Decorative corner --}}
+                    <div class="absolute -left-3 -top-3 z-10 hidden h-20 w-20 border-l border-t border-[#168C91]/60 sm:block"></div>
+
+                    <div class="relative mx-auto aspect-[4/5] w-full max-w-[650px] overflow-hidden bg-[#EAE5D9] p-5 sm:p-8 lg:p-10">
+
+                        {{-- Subtle Moroccan-inspired geometric detail --}}
+                        <div class="pointer-events-none absolute right-5 top-5 z-10 opacity-40">
+                            <svg viewBox="0 0 80 80" class="h-12 w-12 text-[#66834D]" fill="none" aria-hidden="true">
+                                <path d="M40 3 51 29 77 40 51 51 40 77 29 51 3 40 29 29Z" stroke="currentColor" stroke-width="1"/>
+                                <path d="M40 18 47 33 62 40 47 47 40 62 33 47 18 40 33 33Z" stroke="currentColor" stroke-width="1"/>
+                                <path d="M40 3V18M77 40H62M40 77V62M3 40H18" stroke="currentColor" stroke-width="1"/>
+                            </svg>
                         </div>
-                    @endif
+
+                        @if ($product->image)
+                            <img
+                                src="{{ asset('storage/' . $product->image) }}"
+                                alt="{{ $product->name }}"
+                                class="h-full w-full object-contain"
+                            >
+                        @else
+                            <div class="flex h-full flex-col items-center justify-center gap-4 bg-[#F5F0E6] text-[#68797B]">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1"
+                                     class="h-16 w-16 text-[#A8DCD3]"
+                                     aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                                    <path d="m21 15-5-5L5 21"/>
+                                </svg>
+                                <span class="text-sm">Image coming soon</span>
+                            </div>
+                        @endif
+
+                        <div class="pointer-events-none absolute bottom-5 left-5 right-5 border-b border-[#123B4A]/10 sm:bottom-8 sm:left-8 sm:right-8"></div>
+                    </div>
+
+                    <div class="absolute -bottom-3 -right-3 hidden h-20 w-20 border-b border-r border-[#168C91]/60 sm:block"></div>
+
+                    <div class="mt-6 flex items-center justify-between gap-4">
+                        <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-[#66834D]">
+                            RIF · MOROCCO
+                        </span>
+                        <span class="text-xs text-[#68797B]">
+                            A story of local craftsmanship
+                        </span>
+                    </div>
                 </div>
 
-                {{-- Product Information --}}
-                <div class="py-4 lg:py-10">
+                {{-- Product information --}}
+                <div class="relative flex flex-col">
 
-                    <p class="mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-[#A47B45]">
-                        {{ $product->category?->name ?? 'Rif Collection' }}
-                    </p>
+                    {{-- Eyebrow --}}
+                    <div class="mb-6 flex items-center gap-3">
+                        <span class="h-px w-9 bg-[#168C91]"></span>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-[#168C91]">
+                            From the Rif, with love
+                        </p>
+                    </div>
 
-                    <h1 class="mb-6 font-serif text-4xl leading-tight text-[#173D30] md:text-6xl">
+                    {{-- Category --}}
+                    @if ($product->category)
+                        <p class="mb-4 text-sm font-medium tracking-wide text-[#66834D]">
+                            {{ $product->category->name }}
+                        </p>
+                    @endif
+
+                    {{-- Product title --}}
+                    <h1 class="max-w-xl font-display text-4xl font-medium leading-[1.15] text-[#123B4A] sm:text-5xl xl:text-[3.7rem]">
                         {{ $product->name }}
                     </h1>
 
-                    <div class="mb-8 flex items-center gap-3">
-                        <span class="text-3xl font-semibold text-[#173D30]">
-                            {{ number_format((float) $product->price, 2) }}
-                        </span>
-                        <span class="text-lg font-medium text-[#738078]">MAD</span>
-                    </div>
+                    {{-- Cooperative --}}
+                    @if ($product->cooperative)
+                        <div class="mt-6 flex items-center gap-3">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#D6B98C] text-[#66834D]">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z"/>
+                                    <circle cx="12" cy="10" r="2.5"/>
+                                </svg>
+                            </span>
 
-                    <div class="mb-8 h-px bg-[#DEDCCF]"></div>
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.17em] text-[#68797B]">
+                                    Made available by
+                                </p>
+                                <a href="{{ route('cooperatives.show', $product->cooperative) }}"
+                                   class="mt-0.5 inline-block text-sm font-semibold text-[#123B4A] underline decoration-[#A8DCD3] decoration-2 underline-offset-4 transition hover:text-[#168C91]">
+                                    {{ $product->cooperative->name }}
+                                </a>
+                            </div>
+                        </div>
+                    @endif
 
-                    <h2 class="mb-4 font-serif text-2xl text-[#173D30]">
-                        About this product
-                    </h2>
+                    {{-- Price --}}
+                    <div class="mt-9 flex items-end justify-between border-y border-[#123B4A]/15 py-6">
+                        <div>
+                            <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#68797B]">
+                                Your selection
+                            </p>
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-display text-4xl font-semibold text-[#123B4A]">
+                                    {{ number_format($product->price, 2) }}
+                                </span>
+                                <span class="text-sm font-semibold tracking-wider text-[#168C91]">
+                                    MAD
+                                </span>
+                            </div>
+                        </div>
 
-                    <p class="mb-8 text-base leading-8 text-[#68766D]">
-                        {{ $product->description ?: 'Discover an authentic product carefully prepared by one of our local Rif cooperatives.' }}
-                    </p>
-
-                    {{-- Stock --}}
-                    <div class="mb-8 flex items-center gap-3">
-                        <span class="h-3 w-3 rounded-full {{ $product->stock > 0 ? 'bg-[#7DA45B]' : 'bg-red-500' }}"></span>
-
-                        <span class="text-sm font-medium {{ $product->stock > 0 ? 'text-[#53764B]' : 'text-red-600' }}">
-                            {{ $product->stock > 0 ? 'In stock' : 'Currently unavailable' }}
-                        </span>
-
-                        @if($product->stock > 0)
-                            <span class="text-sm text-[#89948A]">
-                                ({{ $product->stock }} available)
+                        @if ($product->stock > 0)
+                            <span class="mb-1 flex items-center gap-2 text-xs font-semibold text-[#66834D]">
+                                <span class="h-2 w-2 rounded-full bg-[#66834D]"></span>
+                                In stock
+                            </span>
+                        @else
+                            <span class="mb-1 text-xs font-semibold text-[#D77B61]">
+                                Out of stock
                             </span>
                         @endif
                     </div>
 
-                    {{-- Cooperative --}}
-                    <div class="mb-10 rounded-2xl border border-[#E3E0D4] bg-white/70 p-6">
-                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A47B45]">
-                            Made with care by
+                    {{-- Description --}}
+                    <div class="mt-7">
+                        <h2 class="font-display text-xl font-medium text-[#123B4A]">
+                            A little about this product
+                        </h2>
+
+                        <p class="mt-3 text-sm leading-8 text-[#68797B]">
+                            {{ $product->description ?: 'Discover a product offered by a local cooperative from the Rif region.' }}
                         </p>
-
-                        <h3 class="mb-2 font-serif text-2xl text-[#173D30]">
-                            {{ $product->cooperative->name }}
-                        </h3>
-
-                        <p class="text-sm text-[#738078]">
-                            {{ $product->cooperative->village }}
-                        </p>
-
-                        <a
-                            href="{{ route('cooperatives.show', $product->cooperative) }}"
-                            class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#477A55] transition hover:text-[#173D30]"
-                        >
-                            Discover this cooperative →
-                        </a>
                     </div>
 
-                    {{-- Add to Cart --}}
-                    @if($product->stock > 0)
+                    {{-- Labels --}}
+                    @if ($product->labels->isNotEmpty())
+                        <div class="mt-6">
+                            <p class="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#123B4A]">
+                                Product details
+                            </p>
 
-                        <form method="POST" action="{{ route('cart.products.add', $product) }}">
-                            @csrf
-
-                            <div class="mb-5">
-                                <label for="quantity" class="mb-2 block text-sm font-semibold text-[#173D30]">
-                                    Quantity
-                                </label>
-
-                                <input
-                                    type="number"
-                                    id="quantity"
-                                    name="quantity"
-                                    value="1"
-                                    min="1"
-                                    max="{{ $product->stock }}"
-                                    required
-                                    class="w-28 rounded-xl border border-[#DEDCCF] bg-white px-4 py-3 text-center text-[#173D30] focus:border-[#477A55] focus:ring-[#477A55]"
-                                >
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ($product->labels as $label)
+                                    <span class="border border-[#D6B98C]/80 px-3 py-2 text-xs font-medium text-[#123B4A]">
+                                        {{ $label->name }}
+                                    </span>
+                                @endforeach
                             </div>
-
-                            <button
-                                type="submit"
-                                class="w-full rounded-full bg-[#173D30] px-8 py-5 text-base font-semibold text-white transition hover:bg-[#285B46]"
-                            >
-                                Add to Cart
-                            </button>
-                        </form>
-
-                    @else
-
-                        <button
-                            type="button"
-                            disabled
-                            class="w-full cursor-not-allowed rounded-full bg-gray-400 px-8 py-5 text-base font-semibold text-white"
-                        >
-                            Currently Unavailable
-                        </button>
-
+                        </div>
                     @endif
 
-                    <p class="mt-4 text-center text-xs text-[#89948A]">
-                        Secure shopping · Cash on delivery
-                    </p>
+                    {{-- Purchase area --}}
+                    <div class="mt-8">
+                        @if ($product->stock > 0)
+
+                            <form action="{{ route('cart.products.add', $product) }}" method="POST">
+                                @csrf
+
+                                <div class="flex flex-col gap-3 sm:flex-row">
+
+                                    <div class="sm:w-28">
+                                        <label for="quantity"
+                                               class="mb-2 block text-[10px] font-bold uppercase tracking-[0.17em] text-[#123B4A]">
+                                            Quantity
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="quantity"
+                                            name="quantity"
+                                            value="{{ old('quantity', 1) }}"
+                                            min="1"
+                                            max="{{ $product->stock }}"
+                                            required
+                                            class="h-14 w-full border border-[#123B4A]/20 bg-white px-4 text-center text-sm font-semibold text-[#123B4A] outline-none transition focus:border-[#168C91] focus:ring-2 focus:ring-[#168C91]/15"
+                                        >
+                                    </div>
+
+                                    <div class="flex-1">
+                                        <label class="mb-2 block text-[10px] font-bold uppercase tracking-[0.17em] text-transparent" aria-hidden="true">
+                                            Add to basket
+                                        </label>
+
+                                        <button
+                                            type="submit"
+                                            class="flex h-14 w-full items-center justify-center gap-3 bg-[#123B4A] px-6 text-xs font-bold uppercase tracking-[0.16em] text-white transition duration-300 hover:bg-[#168C91] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#168C91]"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                 viewBox="0 0 24 24"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="1.6"
+                                                 class="h-5 w-5"
+                                                 aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/>
+                                                <circle cx="10" cy="20" r="1"/>
+                                                <circle cx="18" cy="20" r="1"/>
+                                            </svg>
+                                            Add to basket
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @error('quantity')
+                                    <p class="mt-3 text-sm text-[#D77B61]" role="alert">
+                                        {{ $message }}
+                                    </p>
+                                @enderror
+                            </form>
+
+                        @else
+                            <button type="button"
+                                    disabled
+                                    class="h-14 w-full cursor-not-allowed bg-[#DDE3DF] px-6 text-xs font-bold uppercase tracking-[0.16em] text-[#68797B]">
+                                Currently unavailable
+                            </button>
+                        @endif
+                    </div>
+
+                    {{-- Small brand note --}}
+                    <div class="mt-7 flex items-start gap-3 border-l-2 border-[#D6B98C] pl-4">
+                        <p class="text-xs leading-6 text-[#68797B]">
+                            Every purchase helps bring the work of Rif cooperatives closer to homes and families.
+                        </p>
+                    </div>
 
                 </div>
             </div>
+        </section>
 
-            {{-- Labels --}}
-            @if($product->labels->isNotEmpty())
-                <div class="mt-20 border-t border-[#DEDCCF] pt-10">
-                    <h2 class="mb-6 font-serif text-2xl text-[#173D30]">
-                        Product highlights
+        {{-- Lower editorial section --}}
+        <section class="border-t border-[#123B4A]/10 bg-white">
+            <div class="rif-container grid grid-cols-1 gap-10 py-14 sm:py-16 md:grid-cols-[0.8fr_1.2fr] md:items-center">
+
+                <div>
+                    <p class="mb-4 text-[10px] font-bold uppercase tracking-[0.24em] text-[#168C91]">
+                        The spirit of the Rif
+                    </p>
+
+                    <h2 class="max-w-sm font-display text-3xl font-medium leading-tight text-[#123B4A] sm:text-4xl">
+                        Rooted in tradition. Shared with love.
                     </h2>
-
-                    <div class="flex flex-wrap gap-3">
-                        @foreach($product->labels as $label)
-                            <span class="rounded-full bg-[#E8EBDD] px-5 py-3 text-sm font-medium text-[#477A55]">
-                                {{ $label->name }}
-                            </span>
-                        @endforeach
-                    </div>
                 </div>
-            @endif
 
+                <div class="relative border-l border-[#D6B98C] py-2 pl-6 sm:pl-9">
+                    <p class="max-w-2xl text-sm leading-8 text-[#68797B]">
+                        RIF Cooperatives brings together local producers and people who appreciate the richness of the Rif. Discover authentic products, support local craftsmanship, and share a piece of home with the people you love.
+                    </p>
+
+                    <a href="{{ route('cooperatives.index') }}"
+                       class="mt-6 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-[#168C91] transition hover:text-[#123B4A]">
+                        Meet our cooperatives
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        {{-- Return to collection --}}
+        <div class="bg-[#123B4A]">
+            <div class="rif-container flex flex-col items-start justify-between gap-5 py-8 sm:flex-row sm:items-center">
+                <div>
+                    <p class="font-display text-xl text-white">
+                        Discover more from the Rif.
+                    </p>
+                    <p class="mt-1 text-xs text-[#A8DCD3]">
+                        Explore our collection of local products.
+                    </p>
+                </div>
+
+                <a href="{{ route('products.index') }}"
+                   class="inline-flex min-h-11 items-center justify-center border border-[#A8DCD3]/50 px-6 text-xs font-bold uppercase tracking-[0.15em] text-white transition hover:border-white hover:bg-white hover:text-[#123B4A]">
+                    Explore collection
+                </a>
+            </div>
         </div>
-    </section>
+
+    </div>
 </x-app-layout>

@@ -7,21 +7,31 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    // Display all available products
+    /**
+     * Display all active products
+     * belonging to approved cooperatives.
+     */
     public function index(): View
     {
-        $products = Product::where('is_active', true)
+        $products = Product::query()
+            ->where('is_active', true)
             ->whereHas('cooperative.user', function ($query) {
                 $query->where('is_approved', true);
             })
-            ->with(['cooperative', 'category', 'labels'])
+            ->with([
+                'cooperative',
+                'category',
+                'labels',
+            ])
             ->latest()
-            ->get();
+            ->paginate(12);
 
         return view('products.index', compact('products'));
     }
 
-    // Display one product
+    /**
+     * Display one product.
+     */
     public function show(Product $product): View
     {
         abort_unless(
@@ -33,9 +43,12 @@ class ProductController extends Controller
             404
         );
 
-        $product->load(['cooperative', 'category', 'labels']);
+        $product->load([
+            'cooperative',
+            'category',
+            'labels',
+        ]);
 
         return view('products.show', compact('product'));
     }
 }
-
