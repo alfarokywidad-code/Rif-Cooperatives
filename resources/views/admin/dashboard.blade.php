@@ -737,6 +737,40 @@
                     </a>
 
 
+                    {{-- Manage Labels --}}
+                    <a href="{{ route('admin.labels.index') }}"
+                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-md">
+
+                        <div class="flex min-w-0 items-center gap-4">
+                            <span
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF5F1] text-[#168C91] transition group-hover:bg-[#168C91] group-hover:text-white">
+
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L3 13V3h10l7.59 7.59a2 2 0 0 1 0 2.82Z" />
+                                    <circle cx="7.5" cy="7.5" r="1" />
+                                </svg>
+                            </span>
+
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-[#123B4A]">
+                                    Manage Labels
+                                </span>
+
+                                <span class="mt-1 block text-xs leading-5 text-[#68797B]">
+                                    Create and update product labels
+                                </span>
+                            </span>
+                        </div>
+
+                        <svg class="h-5 w-5 shrink-0 text-[#68797B] transition group-hover:translate-x-1 group-hover:text-[#168C91]"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+
+
                     {{-- Cooperative Applications --}}
                     <a href="{{ route('admin.cooperatives.index') }}"
                         class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-md">

@@ -15,6 +15,7 @@ use App\Http\Controllers\Cooperative\ProductManagementController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Cooperative\OrderManagementController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\LabelController;
 
 // Homepage
 Route::get('/', function () {
@@ -174,7 +175,8 @@ Route::middleware(['auth', 'role:admin'])
         // Category management
         Route::resource('categories', CategoryController::class)
             ->except(['show']);
+        Route::resource('labels', LabelController::class)->except(['show']);
     });
-    
+
 // Authentication
 require __DIR__ . '/auth.php';
