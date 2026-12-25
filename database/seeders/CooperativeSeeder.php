@@ -20,6 +20,7 @@ class CooperativeSeeder extends Seeder
                 'user_name' => 'Rif Honey Cooperative',
                 'phone' => '0600000011',
                 'name' => 'Rif Honey Cooperative',
+                'cover_photo' => 'images/cooperatives/rif-cooperative-1.jpg',
                 'village' => 'Imzouren',
                 'story' => 'A local cooperative producing natural honey from the mountains of the Rif.',
                 'founded_year' => 2018,
@@ -68,6 +69,7 @@ class CooperativeSeeder extends Seeder
                 'user_name' => 'Rif Olive Cooperative',
                 'phone' => '0600000012',
                 'name' => 'Rif Olive Cooperative',
+                'cover_photo' => 'images/cooperatives/rif-cooperative-2.jpg',
                 'village' => 'Beni Bouayach',
                 'story' => 'A family-run cooperative preserving traditional olive cultivation and oil production.',
                 'founded_year' => 2015,
@@ -116,6 +118,7 @@ class CooperativeSeeder extends Seeder
                 'user_name' => 'Rif Traditions Cooperative',
                 'phone' => '0600000013',
                 'name' => 'Rif Traditions Cooperative',
+                'cover_photo' => 'images/cooperatives/rif-cooperative-3.jpg',
                 'village' => 'Ajdir',
                 'story' => 'A cooperative celebrating Rif culinary traditions and handmade local products.',
                 'founded_year' => 2020,
@@ -177,12 +180,13 @@ class CooperativeSeeder extends Seeder
             );
 
             /*
-             * Create the cooperative profile.
+             * Create or update the cooperative profile.
              */
             $cooperative = Cooperative::updateOrCreate(
                 ['user_id' => $user->id],
                 [
                     'name' => $data['name'],
+                    'cover_photo' => $data['cover_photo'],
                     'village' => $data['village'],
                     'story' => $data['story'],
                     'founded_year' => $data['founded_year'],
@@ -195,7 +199,7 @@ class CooperativeSeeder extends Seeder
             $createdProducts = [];
 
             /*
-             * Create products.
+             * Create or update products.
              */
             foreach ($data['products'] as $productData) {
 
@@ -229,7 +233,7 @@ class CooperativeSeeder extends Seeder
             }
 
             /*
-             * Create the gift basket.
+             * Create or update the gift basket.
              */
             $basketData = $data['basket'];
 

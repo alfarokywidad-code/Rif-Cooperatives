@@ -45,9 +45,9 @@ class CartController extends Controller
 
         abort_unless(
             $product->is_active &&
-            $product->cooperative &&
-            $product->cooperative->user &&
-            $product->cooperative->user->is_approved,
+                $product->cooperative &&
+                $product->cooperative->user &&
+                $product->cooperative->user->is_approved,
             404
         );
 
@@ -56,8 +56,8 @@ class CartController extends Controller
 
         if ($this->hasDifferentCooperative($cart, $cooperativeId)) {
             return back()->withErrors([
-                'cart' => 'Your cart already contains items from another cooperative.',
-            ]);
+                'cart' => 'Your cart contains items from another cooperative. Please complete your current order or empty your cart before shopping from a different cooperative.',
+            ])->with('open_cart', true);
         }
 
         $key = 'product-' . $product->id;
@@ -99,9 +99,9 @@ class CartController extends Controller
 
         abort_unless(
             $basket->is_active &&
-            $basket->cooperative &&
-            $basket->cooperative->user &&
-            $basket->cooperative->user->is_approved,
+                $basket->cooperative &&
+                $basket->cooperative->user &&
+                $basket->cooperative->user->is_approved,
             404
         );
 
@@ -192,9 +192,9 @@ class CartController extends Controller
 
             abort_unless(
                 $product->is_active &&
-                $product->cooperative &&
-                $product->cooperative->user &&
-                $product->cooperative->user->is_approved,
+                    $product->cooperative &&
+                    $product->cooperative->user &&
+                    $product->cooperative->user->is_approved,
                 404
             );
 
@@ -205,16 +205,15 @@ class CartController extends Controller
             }
 
             $cart[$key]['price'] = (float) $product->price;
-
         } elseif ($item['type'] === 'basket') {
             $basket = Basket::with(['cooperative.user', 'products'])
                 ->findOrFail($item['id']);
 
             abort_unless(
                 $basket->is_active &&
-                $basket->cooperative &&
-                $basket->cooperative->user &&
-                $basket->cooperative->user->is_approved,
+                    $basket->cooperative &&
+                    $basket->cooperative->user &&
+                    $basket->cooperative->user->is_approved,
                 404
             );
 
@@ -246,7 +245,6 @@ class CartController extends Controller
             }
 
             $cart[$key]['price'] = (float) $basket->price;
-
         } else {
             return back()->withErrors([
                 'cart' => 'Invalid cart item.',
@@ -292,4 +290,3 @@ class CartController extends Controller
             ->with('open_cart', true);
     }
 }
-
