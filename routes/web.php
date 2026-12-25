@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\LabelController;
 use App\Http\Controllers\Cooperative\CooperativeProfileController;
 use App\Http\Controllers\Cooperative\BasketManagementController;
+use App\Http\Controllers\ReviewController;
 
 // Homepage
 Route::get('/', function () {
@@ -88,7 +89,7 @@ Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
 
         Route::delete('/products/{product}', [ProductManagementController::class, 'destroy'])
             ->name('products.destroy');
-            
+
         // Gift Basket Management
         Route::get('/baskets', [BasketManagementController::class, 'index'])
             ->name('baskets.index');
@@ -185,6 +186,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
         ->name('orders.cancel');
+        
+    // Customer Reviews
+    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])
+        ->name('orders.reviews.store');
 });
 
 // Admin - Cooperative Approvals
