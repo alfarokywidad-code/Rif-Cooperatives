@@ -1,15 +1,16 @@
+
 <x-guest-layout>
 
-    <div class="mb-8">
-        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#A77A43]">
+    <div class="mb-7">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-rif-teal">
             Become part of our story
         </span>
 
-        <h2 class="mt-3 font-['Playfair_Display'] text-3xl font-bold text-[#1B5E3F] sm:text-4xl">
-            Create your account
+        <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-rif-ocean sm:text-4xl">
+            Create your account.
         </h2>
 
-        <p class="mt-3 text-sm leading-7 text-[#7C8980]">
+        <p class="mt-3 text-sm leading-7 text-rif-muted">
             Join our community and discover the treasures of the Rif.
         </p>
     </div>
@@ -19,7 +20,7 @@
 
         <!-- Account type -->
         <div>
-            <label class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label class="rif-label mb-2 block">
                 Choose your account type
             </label>
 
@@ -34,7 +35,7 @@
                         @checked(old('role', 'customer') === 'customer')
                     >
 
-                    <span class="flex min-h-12 items-center justify-center rounded-xl border border-[#E0E5DC] bg-white px-3 text-center text-sm font-semibold text-[#536158] transition peer-checked:border-[#1B5E3F] peer-checked:bg-[#EAF0E8] peer-checked:text-[#1B5E3F] peer-focus-visible:ring-4 peer-focus-visible:ring-[#1B5E3F]/10">
+                    <span class="flex min-h-12 items-center justify-center rounded-xl border border-rif-line bg-white px-3 text-center text-sm font-semibold text-rif-muted transition peer-checked:border-rif-teal peer-checked:bg-rif-seafoam/25 peer-checked:text-rif-ocean peer-focus-visible:ring-4 peer-focus-visible:ring-rif-teal/15">
                         Customer
                     </span>
                 </label>
@@ -48,14 +49,14 @@
                         @checked(old('role') === 'cooperative')
                     >
 
-                    <span class="flex min-h-12 items-center justify-center rounded-xl border border-[#E0E5DC] bg-white px-3 text-center text-sm font-semibold text-[#536158] transition peer-checked:border-[#1B5E3F] peer-checked:bg-[#EAF0E8] peer-checked:text-[#1B5E3F] peer-focus-visible:ring-4 peer-focus-visible:ring-[#1B5E3F]/10">
+                    <span class="flex min-h-12 items-center justify-center rounded-xl border border-rif-line bg-white px-3 text-center text-sm font-semibold text-rif-muted transition peer-checked:border-rif-teal peer-checked:bg-rif-seafoam/25 peer-checked:text-rif-ocean peer-focus-visible:ring-4 peer-focus-visible:ring-rif-teal/15">
                         Cooperative
                     </span>
                 </label>
 
             </div>
 
-            <p class="mt-2 text-xs text-[#8A958C]">
+            <p class="mt-2 text-xs text-rif-muted">
                 Cooperative accounts require admin approval.
             </p>
 
@@ -64,7 +65,7 @@
 
         <!-- Name -->
         <div>
-            <label for="name" class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label for="name" class="rif-label mb-2 block">
                 Full Name
             </label>
 
@@ -77,7 +78,7 @@
                 required
                 autofocus
                 autocomplete="name"
-                class="h-12 w-full rounded-xl border border-[#E0E5DC] bg-white px-4 text-sm text-[#26372F] outline-none transition placeholder:text-[#AAB2AA] focus:border-[#1B5E3F] focus:ring-4 focus:ring-[#1B5E3F]/10"
+                class="rif-input h-12 w-full"
             >
 
             <x-input-error :messages="$errors->get('name')" class="mt-2 text-sm text-red-600" />
@@ -85,7 +86,7 @@
 
         <!-- Email -->
         <div>
-            <label for="email" class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label for="email" class="rif-label mb-2 block">
                 Email Address
             </label>
 
@@ -98,7 +99,7 @@
                 required
                 autocomplete="username"
                 dir="ltr"
-                class="h-12 w-full rounded-xl border border-[#E0E5DC] bg-white px-4 text-left text-sm text-[#26372F] outline-none transition placeholder:text-[#AAB2AA] focus:border-[#1B5E3F] focus:ring-4 focus:ring-[#1B5E3F]/10"
+                class="rif-input h-12 w-full text-left"
             >
 
             <x-input-error :messages="$errors->get('email')" class="mt-2 text-sm text-red-600" />
@@ -106,7 +107,7 @@
 
         <!-- Phone -->
         <div>
-            <label for="phone" class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label for="phone" class="rif-label mb-2 block">
                 Phone Number
             </label>
 
@@ -119,7 +120,7 @@
                 required
                 autocomplete="tel"
                 dir="ltr"
-                class="h-12 w-full rounded-xl border border-[#E0E5DC] bg-white px-4 text-left text-sm text-[#26372F] outline-none transition placeholder:text-[#AAB2AA] focus:border-[#1B5E3F] focus:ring-4 focus:ring-[#1B5E3F]/10"
+                class="rif-input h-12 w-full text-left"
             >
 
             <x-input-error :messages="$errors->get('phone')" class="mt-2 text-sm text-red-600" />
@@ -127,7 +128,7 @@
 
         <!-- Password -->
         <div>
-            <label for="password" class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label for="password" class="rif-label mb-2 block">
                 Password
             </label>
 
@@ -139,7 +140,7 @@
                 required
                 autocomplete="new-password"
                 dir="ltr"
-                class="h-12 w-full rounded-xl border border-[#E0E5DC] bg-white px-4 text-left text-sm text-[#26372F] outline-none transition placeholder:text-[#AAB2AA] focus:border-[#1B5E3F] focus:ring-4 focus:ring-[#1B5E3F]/10"
+                class="rif-input h-12 w-full text-left"
             >
 
             <x-input-error :messages="$errors->get('password')" class="mt-2 text-sm text-red-600" />
@@ -147,7 +148,7 @@
 
         <!-- Confirm password -->
         <div>
-            <label for="password_confirmation" class="mb-2 block text-sm font-bold text-[#344C3D]">
+            <label for="password_confirmation" class="rif-label mb-2 block">
                 Confirm Password
             </label>
 
@@ -159,7 +160,7 @@
                 required
                 autocomplete="new-password"
                 dir="ltr"
-                class="h-12 w-full rounded-xl border border-[#E0E5DC] bg-white px-4 text-left text-sm text-[#26372F] outline-none transition placeholder:text-[#AAB2AA] focus:border-[#1B5E3F] focus:ring-4 focus:ring-[#1B5E3F]/10"
+                class="rif-input h-12 w-full text-left"
             >
 
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-sm text-red-600" />
@@ -168,7 +169,7 @@
         <!-- Submit -->
         <button
             type="submit"
-            class="group flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#1B5E3F] px-6 text-sm font-bold text-white shadow-lg shadow-[#1B5E3F]/15 transition hover:-translate-y-0.5 hover:bg-[#154B32] hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#1B5E3F]/20"
+            class="group flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-rif-ocean px-6 text-sm font-bold text-white shadow-lg shadow-rif-ocean/15 transition duration-300 hover:-translate-y-0.5 hover:bg-rif-teal hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-rif-teal/20"
         >
             Create Account
 
@@ -179,11 +180,14 @@
 
     </form>
 
-    <div class="mt-8 border-t border-[#E7EAE3] pt-6 text-center">
-        <p class="text-sm text-[#7C8980]">
+    <div class="mt-7 border-t border-rif-line pt-6 text-center">
+        <p class="text-sm text-rif-muted">
             Already have an account?
 
-            <a href="{{ route('login') }}" class="ml-1 font-bold text-[#1B5E3F] transition hover:text-[#A77A43]">
+            <a
+                href="{{ route('login') }}"
+                class="ml-1 font-bold text-rif-teal transition hover:text-rif-ocean"
+            >
                 Sign In
             </a>
         </p>
