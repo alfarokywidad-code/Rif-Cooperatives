@@ -684,63 +684,126 @@
             </section>
 
 
-            {{-- ================================================
-                8. ADMIN QUICK ACTIONS
-            ================================================= --}}
+            {{-- 8. ADMIN QUICK ACTIONS --}}
             <section class="mb-8">
+                {{-- Section Heading --}}
                 <div class="mb-5">
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#168C91]">Administration</p>
-                    <h2 class="mt-1 font-display text-2xl font-semibold text-[#123B4A]">Quick access</h2>
-                    <p class="mt-1 text-sm text-[#68797B]">Shortcuts to the areas you manage most often.</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#168C91]">
+                        Administration
+                    </p>
+
+                    <h2 class="mt-1 font-display text-2xl font-semibold text-[#123B4A]">
+                        Quick access
+                    </h2>
+
+                    <p class="mt-1 text-sm text-[#68797B]">
+                        Shortcuts to the areas you manage most often.
+                    </p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {{-- Quick Access Cards --}}
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+                    {{-- Manage Categories --}}
+                    <a href="{{ route('admin.categories.index') }}"
+                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-md">
+
+                        <div class="flex min-w-0 items-center gap-4">
+                            <span
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E7F3F1] text-[#168C91] transition group-hover:bg-[#123B4A] group-hover:text-white">
+
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.7">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M4 5.5A1.5 1.5 0 015.5 4h5A1.5 1.5 0 0112 5.5v5a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 10.5v-5zM14 5.5A1.5 1.5 0 0115.5 4h3A1.5 1.5 0 0120 5.5v3a1.5 1.5 0 01-1.5 1.5h-3A1.5 1.5 0 0114 8.5v-3z" />
+                                </svg>
+                            </span>
+
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-[#123B4A]">
+                                    Manage Categories
+                                </span>
+
+                                <span class="mt-1 block text-xs leading-5 text-[#829091]">
+                                    Create, edit and organise categories
+                                </span>
+                            </span>
+                        </div>
+
+                        <svg class="h-5 w-5 shrink-0 text-[#829091] transition group-hover:translate-x-1 group-hover:text-[#168C91]"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+
+
+                    {{-- Cooperative Applications --}}
                     <a href="{{ route('admin.cooperatives.index') }}"
-                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#168C91]/40 hover:shadow-md">
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF5F1] text-[#168C91] transition group-hover:bg-[#168C91] group-hover:text-white">
+                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-md">
+
+                        <div class="flex min-w-0 items-center gap-4">
+                            <span
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF5F1] text-[#168C91] transition group-hover:bg-[#168C91] group-hover:text-white">
+
                                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.7">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01" />
                                 </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-[#123B4A]">Cooperative applications</p>
-                                <p class="mt-1 text-xs text-[#68797B]">Review and approve new cooperatives</p>
-                            </div>
+                            </span>
+
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-[#123B4A]">
+                                    Cooperative applications
+                                </span>
+
+                                <span class="mt-1 block text-xs leading-5 text-[#68797B]">
+                                    Review and approve new cooperatives
+                                </span>
+                            </span>
                         </div>
+
                         <svg class="h-5 w-5 shrink-0 text-[#68797B] transition group-hover:translate-x-1 group-hover:text-[#168C91]"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
                         </svg>
                     </a>
 
+
+                    {{-- Recent Orders --}}
                     <a href="#recent-orders"
-                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#168C91]/40 hover:shadow-md">
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FBF5EC] text-[#B18A4C] transition group-hover:bg-[#D6B98C] group-hover:text-[#123B4A]">
+                        class="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E9E6] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#D6B98C] hover:shadow-md">
+
+                        <div class="flex min-w-0 items-center gap-4">
+                            <span
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FBF5EC] text-[#B18A4C] transition group-hover:bg-[#D6B98C] group-hover:text-[#123B4A]">
+
                                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.7">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
                                 </svg>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-[#123B4A]">Recent orders</p>
-                                <p class="mt-1 text-xs text-[#68797B]">Monitor the latest marketplace activity</p>
-                            </div>
+                            </span>
+
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-[#123B4A]">
+                                    Recent orders
+                                </span>
+
+                                <span class="mt-1 block text-xs leading-5 text-[#68797B]">
+                                    Monitor the latest marketplace activity
+                                </span>
+                            </span>
                         </div>
+
                         <svg class="h-5 w-5 shrink-0 text-[#68797B] transition group-hover:translate-x-1 group-hover:text-[#168C91]"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
                         </svg>
                     </a>
+
                 </div>
             </section>
-
 
             {{-- ================================================
                 9. FOOTER NOTE

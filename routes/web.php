@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\CooperativeApprovalController;
 use App\Http\Controllers\Cooperative\ProductManagementController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Cooperative\OrderManagementController;
+use App\Http\Controllers\Admin\CategoryController;
 
 // Homepage
 Route::get('/', function () {
@@ -163,12 +164,17 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
+        // Cooperative approvals
         Route::get('/cooperatives', [CooperativeApprovalController::class, 'index'])
             ->name('cooperatives.index');
 
         Route::patch('/cooperatives/{cooperative}/approve', [CooperativeApprovalController::class, 'approve'])
             ->name('cooperatives.approve');
-    });
 
+        // Category management
+        Route::resource('categories', CategoryController::class)
+            ->except(['show']);
+    });
+    
 // Authentication
 require __DIR__ . '/auth.php';
