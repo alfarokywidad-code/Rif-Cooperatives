@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <div class="min-h-screen bg-[#F5F0E6] py-10">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -44,20 +43,16 @@
 
                     {{-- Manage Orders --}}
                     <a href="{{ route('cooperative.orders.index') }}"
-                       class="group rounded-2xl border border-[#E2E9E6] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
+                        class="group rounded-2xl border border-[#E2E9E6] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
 
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF3F0] text-[#168C91] transition group-hover:bg-[#168C91] group-hover:text-white">
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF3F0] text-[#168C91] transition group-hover:bg-[#168C91] group-hover:text-white">
 
-                            <svg viewBox="0 0 24 24"
-                                 class="h-6 w-6"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.7"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-                                <path d="M3 7h18l-2 13H5L3 7Z"/>
-                                <path d="M8 7a4 4 0 0 1 8 0"/>
-                                <path d="M9 12h6"/>
+                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7h18l-2 13H5L3 7Z" />
+                                <path d="M8 7a4 4 0 0 1 8 0" />
+                                <path d="M9 12h6" />
                             </svg>
                         </div>
 
@@ -77,20 +72,16 @@
 
                     {{-- Manage Products --}}
                     <a href="{{ route('cooperative.products.index') }}"
-                       class="group rounded-2xl border border-[#E2E9E6] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
+                        class="group rounded-2xl border border-[#E2E9E6] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
 
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F0F4E9] text-[#66834D] transition group-hover:bg-[#66834D] group-hover:text-white">
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F0F4E9] text-[#66834D] transition group-hover:bg-[#66834D] group-hover:text-white">
 
-                            <svg viewBox="0 0 24 24"
-                                 class="h-6 w-6"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.7"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-                                <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
-                                <path d="m3 12 9 5 9-5"/>
-                                <path d="m3 16 9 5 9-5"/>
+                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+                                <path d="m3 12 9 5 9-5" />
+                                <path d="m3 16 9 5 9-5" />
                             </svg>
                         </div>
 
@@ -110,21 +101,17 @@
 
                     {{-- My Cooperative Profile --}}
                     <a href="{{ route('cooperative.profile.edit') }}"
-                       class="group rounded-2xl border border-[#D6B98C]/60 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
+                        class="group rounded-2xl border border-[#D6B98C]/60 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
 
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F8F1E5] text-[#A77B3E] transition group-hover:bg-[#123B4A] group-hover:text-white">
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F8F1E5] text-[#A77B3E] transition group-hover:bg-[#123B4A] group-hover:text-white">
 
-                            <svg viewBox="0 0 24 24"
-                                 class="h-6 w-6"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.7"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-                                <path d="M3 21h18"/>
-                                <path d="M5 21V8l7-5 7 5v13"/>
-                                <path d="M9 21v-6h6v6"/>
-                                <path d="M9 10h.01M15 10h.01"/>
+                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor"
+                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 21h18" />
+                                <path d="M5 21V8l7-5 7 5v13" />
+                                <path d="M9 21v-6h6v6" />
+                                <path d="M9 10h.01M15 10h.01" />
                             </svg>
                         </div>
 
@@ -141,7 +128,30 @@
                             <span class="transition group-hover:translate-x-1">→</span>
                         </span>
                     </a>
+                    
+                    <a href="{{ route('cooperative.baskets.index') }}"
+                        class="group rounded-2xl border border-[#E2E9E6] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#168C91]/50 hover:shadow-lg">
 
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF3F0] text-[#168C91]">
+                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor"
+                                stroke-width="1.7">
+                                <path d="M3 8h18l-2 12H5L3 8Z" />
+                                <path d="M8 8a4 4 0 0 1 8 0" />
+                            </svg>
+                        </div>
+
+                        <h3 class="mt-5 text-lg font-bold text-[#123B4A] group-hover:text-[#168C91]">
+                            Manage Gift Baskets
+                        </h3>
+
+                        <p class="mt-2 text-sm leading-6 text-[#68797B]">
+                            Create gift baskets and choose the products included in each one.
+                        </p>
+
+                        <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#168C91]">
+                            View baskets →
+                        </span>
+                    </a>
                 </div>
             </section>
 
@@ -198,7 +208,8 @@
                             Low stock products
                         </p>
 
-                        <p class="mt-3 text-3xl font-bold {{ $lowStockCount > 0 ? 'text-[#D77B61]' : 'text-[#123B4A]' }}">
+                        <p
+                            class="mt-3 text-3xl font-bold {{ $lowStockCount > 0 ? 'text-[#D77B61]' : 'text-[#123B4A]' }}">
                             {{ $lowStockCount }}
                         </p>
 
@@ -243,15 +254,15 @@
                     </div>
 
                     <a href="{{ route('cooperative.orders.index') }}"
-                       class="text-sm font-semibold text-[#168C91] transition hover:text-[#123B4A] hover:underline">
+                        class="text-sm font-semibold text-[#168C91] transition hover:text-[#123B4A] hover:underline">
                         View all orders →
                     </a>
 
                 </div>
 
                 @forelse ($orders as $order)
-
-                    <div class="flex flex-col gap-3 border-t border-[#E2E9E6] py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        class="flex flex-col gap-3 border-t border-[#E2E9E6] py-5 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
                             <p class="font-semibold text-[#123B4A]">
@@ -269,7 +280,8 @@
 
                         <div class="flex items-center gap-4">
 
-                            <span class="rounded-full bg-[#A8DCD3]/40 px-3 py-1 text-xs font-semibold capitalize text-[#123B4A]">
+                            <span
+                                class="rounded-full bg-[#A8DCD3]/40 px-3 py-1 text-xs font-semibold capitalize text-[#123B4A]">
                                 {{ $order->status }}
                             </span>
 
@@ -288,7 +300,6 @@
                             No orders received yet.
                         </p>
                     </div>
-
                 @endforelse
 
             </section>
@@ -300,18 +311,15 @@
 
                 <div class="flex items-start gap-4">
 
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#168C91]">
+                    <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#168C91]">
 
-                        <svg viewBox="0 0 24 24"
-                             class="h-6 w-6"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.7"
-                             stroke-linecap="round"
-                             stroke-linejoin="round">
-                            <path d="M12 9v4"/>
-                            <path d="M12 17h.01"/>
-                            <path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor"
+                            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                            <path
+                                d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" />
                         </svg>
 
                     </div>
@@ -327,7 +335,7 @@
                         </p>
 
                         <a href="{{ route('cooperative.products.index') }}"
-                           class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#168C91] hover:underline">
+                            class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#168C91] hover:underline">
                             Check your inventory →
                         </a>
                     </div>

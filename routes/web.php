@@ -17,6 +17,7 @@ use App\Http\Controllers\Cooperative\OrderManagementController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\LabelController;
 use App\Http\Controllers\Cooperative\CooperativeProfileController;
+use App\Http\Controllers\Cooperative\BasketManagementController;
 
 // Homepage
 Route::get('/', function () {
@@ -69,7 +70,7 @@ Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
 
         Route::put('/profile', [CooperativeProfileController::class, 'update'])
             ->name('profile.update');
-            
+
         Route::get('/products', [ProductManagementController::class, 'index'])
             ->name('products.index');
 
@@ -87,6 +88,25 @@ Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
 
         Route::delete('/products/{product}', [ProductManagementController::class, 'destroy'])
             ->name('products.destroy');
+            
+        // Gift Basket Management
+        Route::get('/baskets', [BasketManagementController::class, 'index'])
+            ->name('baskets.index');
+
+        Route::get('/baskets/create', [BasketManagementController::class, 'create'])
+            ->name('baskets.create');
+
+        Route::post('/baskets', [BasketManagementController::class, 'store'])
+            ->name('baskets.store');
+
+        Route::get('/baskets/{basket}/edit', [BasketManagementController::class, 'edit'])
+            ->name('baskets.edit');
+
+        Route::put('/baskets/{basket}', [BasketManagementController::class, 'update'])
+            ->name('baskets.update');
+
+        Route::delete('/baskets/{basket}', [BasketManagementController::class, 'destroy'])
+            ->name('baskets.destroy');
         Route::get('/orders', [OrderManagementController::class, 'index'])
             ->name('orders.index');
 
