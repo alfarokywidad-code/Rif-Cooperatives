@@ -11,7 +11,6 @@ class Order extends Model
 {
     use HasFactory;
 
-    // الحقول التي يمكن إدخالها أو تعديلها جماعياً
     protected $fillable = [
         'reference',
         'user_id',
@@ -29,9 +28,9 @@ class Order extends Model
         'total',
         'status',
         'notes',
+        'delivered_at',
     ];
 
-    // تحويل البيانات إلى أنواع مناسبة عند قراءتها
     protected function casts(): array
     {
         return [
@@ -40,43 +39,55 @@ class Order extends Model
             'discount' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'total' => 'decimal:2',
+            'delivered_at' => 'datetime',
         ];
     }
 
-    // الطلب يعود إلى مستخدم واحد
+    /**
+     * The customer who placed the order.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // الطلب مرتبط بتعاونية واحدة
+    /**
+     * The cooperative responsible for the order.
+     */
     public function cooperative(): BelongsTo
     {
         return $this->belongsTo(Cooperative::class);
     }
 
-    // الطلب مرتبط بمنطقة توصيل واحدة
+    /**
+     * The delivery zone of the order.
+     */
     public function shippingZone(): BelongsTo
     {
         return $this->belongsTo(ShippingZone::class);
     }
 
-    // الطلب قد يستعمل رمز تخفيض واحداً أو لا يستعمل أي رمز
+    /**
+     * The optional promo code used by the customer.
+     */
     public function promoCode(): BelongsTo
     {
         return $this->belongsTo(PromoCode::class);
     }
 
-    // الطلب يحتوي على عدة أسطر من المنتجات أو السلال
+    /**
+     * The products or baskets included in the order.
+     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    // الطلب يمكن أن تكون مرتبطة به عدة تقييمات
+    /**
+     * Reviews related to this order.
+     */
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }
 }
-

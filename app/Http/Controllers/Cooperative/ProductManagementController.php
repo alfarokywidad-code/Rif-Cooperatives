@@ -26,13 +26,13 @@ class ProductManagementController extends Controller
         $products = $cooperative->products()
             ->with(['category', 'labels'])
             ->latest()
-            ->get();
+            ->paginate(12);
 
         return view('cooperative.products.index', compact('products'));
     }
 
     /**
-     * Show the form for creating a product.
+     * Show the create product form.
      */
     public function create(): View
     {
@@ -59,15 +59,47 @@ class ProductManagementController extends Controller
         abort_unless($cooperative, 403);
 
         $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:3072'],
-            'labels' => ['nullable', 'array'],
-            'labels.*' => ['exists:labels,id'],
-            'is_active' => ['nullable', 'boolean'],
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'description' => [
+                'required',
+                'string',
+            ],
+            'price' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
+            'stock' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+            'image' => [
+                'nullable',
+                'image',
+                'max:3072',
+            ],
+            'labels' => [
+                'nullable',
+                'array',
+            ],
+            'labels.*' => [
+                'integer',
+                'distinct',
+                'exists:labels,id',
+            ],
+            'is_active' => [
+                'nullable',
+                'boolean',
+            ],
         ]);
 
         $imagePath = null;
@@ -95,14 +127,15 @@ class ProductManagementController extends Controller
     }
 
     /**
-     * Show the form for editing a product.
+     * Show the edit product form.
      */
     public function edit(Product $product): View
     {
         $cooperative = Auth::user()->cooperative;
 
         abort_unless(
-            $cooperative && $product->cooperative_id === $cooperative->id,
+            $cooperative &&
+            (int) $product->cooperative_id === (int) $cooperative->id,
             404
         );
 
@@ -121,35 +154,67 @@ class ProductManagementController extends Controller
     /**
      * Update an existing product.
      */
-    public function update(Request $request, Product $product): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        Product $product
+    ): RedirectResponse {
         $cooperative = Auth::user()->cooperative;
 
         abort_unless(
-            $cooperative && $product->cooperative_id === $cooperative->id,
+            $cooperative &&
+            (int) $product->cooperative_id === (int) $cooperative->id,
             404
         );
 
         $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:3072'],
-            'labels' => ['nullable', 'array'],
-            'labels.*' => ['exists:labels,id'],
-            'is_active' => ['nullable', 'boolean'],
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'description' => [
+                'required',
+                'string',
+            ],
+            'price' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
+            'stock' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+            'image' => [
+                'nullable',
+                'image',
+                'max:3072',
+            ],
+            'labels' => [
+                'nullable',
+                'array',
+            ],
+            'labels.*' => [
+                'integer',
+                'distinct',
+                'exists:labels,id',
+            ],
+            'is_active' => [
+                'nullable',
+                'boolean',
+            ],
         ]);
 
-        $imagePath = $product->image;
+        $oldImage = $product->image;
+        $newImage = $oldImage;
 
         if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-
-            $imagePath = $request->file('image')
+            $newImage = $request->file('image')
                 ->store('products', 'public');
         }
 
@@ -159,11 +224,20 @@ class ProductManagementController extends Controller
             'description' => $validated['description'],
             'price' => $validated['price'],
             'stock' => $validated['stock'],
-            'image' => $imagePath,
+            'image' => $newImage,
             'is_active' => $request->boolean('is_active'),
         ]);
 
         $product->labels()->sync($validated['labels'] ?? []);
+
+        // Delete the old image only after the update succeeds.
+        if (
+            $request->hasFile('image') &&
+            $oldImage &&
+            $oldImage !== $newImage
+        ) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()
             ->route('cooperative.products.index')
@@ -171,22 +245,46 @@ class ProductManagementController extends Controller
     }
 
     /**
-     * Delete a product.
+     * Delete a product only if it has no basket or order history.
      */
     public function destroy(Product $product): RedirectResponse
     {
         $cooperative = Auth::user()->cooperative;
 
         abort_unless(
-            $cooperative && $product->cooperative_id === $cooperative->id,
+            $cooperative &&
+            (int) $product->cooperative_id === (int) $cooperative->id,
             404
         );
 
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
+        // A product used in a gift basket must not be deleted.
+        if ($product->baskets()->exists()) {
+            return redirect()
+                ->route('cooperative.products.index')
+                ->with(
+                    'error',
+                    'This product belongs to a gift basket. Deactivate it instead of deleting it.'
+                );
         }
 
+        // Preserve products referenced by previous orders.
+        if ($product->orderItems()->exists()) {
+            return redirect()
+                ->route('cooperative.products.index')
+                ->with(
+                    'error',
+                    'This product has order history and cannot be deleted. You can deactivate it instead.'
+                );
+        }
+
+        $image = $product->image;
+
+        $product->labels()->detach();
         $product->delete();
+
+        if ($image) {
+            Storage::disk('public')->delete($image);
+        }
 
         return redirect()
             ->route('cooperative.products.index')

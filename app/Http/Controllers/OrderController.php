@@ -12,7 +12,9 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    // Display the authenticated customer's orders.
+    /**
+     * Display the authenticated customer's orders.
+     */
     public function index(): View
     {
         $orders = Order::where('user_id', Auth::id())
@@ -23,42 +25,53 @@ class OrderController extends Controller
         return view('orders.index', compact('orders'));
     }
 
-    // Display one order belonging to the authenticated customer.
+    /**
+     * Display one order belonging to the authenticated customer.
+     */
     public function show(Order $order): View
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless(
+            (int) $order->user_id === (int) Auth::id(),
+            403
+        );
 
         $order->load([
             'cooperative',
             'shippingZone',
-            'items',
+            'items.product',
+            'items.basket',
         ]);
 
         return view('orders.show', compact('order'));
     }
 
-    // Cancel a pending order and restore its reserved stock.
+    /**
+     * Cancel a pending order and restore its reserved stock.
+     */
     public function cancel(Order $order): RedirectResponse
     {
         DB::transaction(function () use ($order) {
-            $order = Order::whereKey($order->id)
+            // Lock the customer's order.
+            $lockedOrder = Order::whereKey($order->id)
                 ->where('user_id', Auth::id())
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($order->status !== 'pending') {
+            // Only pending orders can be cancelled.
+            if ($lockedOrder->status !== 'pending') {
                 throw ValidationException::withMessages([
-                    'order' => 'لا يمكن إلغاء الطلب إلا إذا كانت حالته قيد الانتظار.',
+                    'order' => 'You can only cancel an order while it is pending.',
                 ]);
             }
 
-            $order->load('items');
+            $lockedOrder->load('items');
 
             $requiredStock = [];
 
-            foreach ($order->items as $item) {
+            foreach ($lockedOrder->items as $item) {
                 $snapshot = $item->stock_snapshot;
 
+                // New orders contain a snapshot of all reserved products.
                 if (is_array($snapshot) && count($snapshot) > 0) {
                     foreach ($snapshot as $productId => $quantity) {
                         $productId = (int) $productId;
@@ -69,42 +82,64 @@ class OrderController extends Controller
                                 ($requiredStock[$productId] ?? 0) + $quantity;
                         }
                     }
-                } elseif ($item->product_id) {
-                    // Compatibility with older direct-product orders.
+
+                    continue;
+                }
+
+                // Compatibility with old direct-product orders.
+                if ($item->product_id) {
                     $productId = (int) $item->product_id;
 
                     $requiredStock[$productId] =
-                        ($requiredStock[$productId] ?? 0) + (int) $item->quantity;
-                } else {
-                    // Old basket orders without a snapshot cannot be restored safely.
-                    throw ValidationException::withMessages([
-                        'order' => 'تعذر استرجاع مخزون هذا الطلب القديم. يرجى مراجعة الإدارة.',
-                    ]);
+                        ($requiredStock[$productId] ?? 0)
+                        + (int) $item->quantity;
+
+                    continue;
                 }
+
+                // An old basket order without a snapshot cannot be restored safely.
+                throw ValidationException::withMessages([
+                    'order' => 'Stock cannot be restored for this older basket order. Please contact the administration.',
+                ]);
             }
 
-            $products = Product::whereIn('id', array_keys($requiredStock))
+            if (empty($requiredStock)) {
+                throw ValidationException::withMessages([
+                    'order' => 'No product stock was found to restore.',
+                ]);
+            }
+
+            // Lock all products that need stock restoration.
+            $products = Product::whereIn(
+                'id',
+                array_keys($requiredStock)
+            )
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
 
+            // Restore each product's reserved quantity.
             foreach ($requiredStock as $productId => $quantity) {
-                if (!$products->has($productId)) {
+                $product = $products->get($productId);
+
+                if (!$product) {
                     throw ValidationException::withMessages([
-                        'order' => 'تعذر استرجاع أحد المنتجات المحذوفة من الطلب.',
+                        'order' => 'A product from this order no longer exists. Please contact the administration.',
                     ]);
                 }
 
-                $products[$productId]->increment('stock', $quantity);
+                $product->increment('stock', $quantity);
             }
 
-            $order->update([
+            // Change status only after stock restoration succeeds.
+            $lockedOrder->update([
                 'status' => 'cancelled',
             ]);
         });
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('success', 'تم إلغاء الطلب واسترجاع المخزون بنجاح.');
+            ->with('success', 'Order cancelled and stock restored successfully.');
     }
 }

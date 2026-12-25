@@ -16,6 +16,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Cooperative\OrderManagementController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\LabelController;
+use App\Http\Controllers\Cooperative\CooperativeProfileController;
 
 // Homepage
 Route::get('/', function () {
@@ -62,6 +63,13 @@ Route::middleware(['auth', 'role:cooperative', 'cooperative.approved'])
     ->name('cooperative.')
     ->group(function () {
 
+        // Cooperative Profile
+        Route::get('/profile', [CooperativeProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [CooperativeProfileController::class, 'update'])
+            ->name('profile.update');
+            
         Route::get('/products', [ProductManagementController::class, 'index'])
             ->name('products.index');
 

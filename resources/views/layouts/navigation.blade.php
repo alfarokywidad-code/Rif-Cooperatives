@@ -14,22 +14,31 @@
                 <!-- Desktop Navigation -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
 
-                    <x-nav-link :href="route('dashboard')"
-                                :active="request()->routeIs('dashboard')">
+                    <x-nav-link
+                        :href="route('dashboard')"
+                        :active="request()->routeIs('dashboard')">
                         Dashboard
                     </x-nav-link>
 
                     @if (auth()->user()->role === 'customer')
-                        <x-nav-link :href="route('orders.index')"
-                                    :active="request()->routeIs('orders.*')">
+                        <x-nav-link
+                            :href="route('orders.index')"
+                            :active="request()->routeIs('orders.*')">
                             My Orders
                         </x-nav-link>
                     @endif
 
                     @if (auth()->user()->role === 'cooperative' && auth()->user()->is_approved)
-                        <x-nav-link :href="route('cooperative.orders.index')"
-                                    :active="request()->routeIs('cooperative.orders.*')">
+                        <x-nav-link
+                            :href="route('cooperative.orders.index')"
+                            :active="request()->routeIs('cooperative.orders.*')">
                             Received Orders
+                        </x-nav-link>
+
+                        <x-nav-link
+                            :href="route('cooperative.profile.edit')"
+                            :active="request()->routeIs('cooperative.profile.*')">
+                            My Cooperative Profile
                         </x-nav-link>
                     @endif
 
@@ -55,6 +64,12 @@
                         <x-dropdown-link :href="route('profile.edit')">
                             Profile
                         </x-dropdown-link>
+
+                        @if (auth()->user()->role === 'cooperative' && auth()->user()->is_approved)
+                            <x-dropdown-link :href="route('cooperative.profile.edit')">
+                                My Cooperative Profile
+                            </x-dropdown-link>
+                        @endif
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -88,22 +103,31 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="space-y-1 pb-3 pt-2">
 
-            <x-responsive-nav-link :href="route('dashboard')"
+            <x-responsive-nav-link
+                :href="route('dashboard')"
                 :active="request()->routeIs('dashboard')">
                 Dashboard
             </x-responsive-nav-link>
 
             @if (auth()->user()->role === 'customer')
-                <x-responsive-nav-link :href="route('orders.index')"
+                <x-responsive-nav-link
+                    :href="route('orders.index')"
                     :active="request()->routeIs('orders.*')">
                     My Orders
                 </x-responsive-nav-link>
             @endif
 
             @if (auth()->user()->role === 'cooperative' && auth()->user()->is_approved)
-                <x-responsive-nav-link :href="route('cooperative.orders.index')"
+                <x-responsive-nav-link
+                    :href="route('cooperative.orders.index')"
                     :active="request()->routeIs('cooperative.orders.*')">
                     Received Orders
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link
+                    :href="route('cooperative.profile.edit')"
+                    :active="request()->routeIs('cooperative.profile.*')">
+                    My Cooperative Profile
                 </x-responsive-nav-link>
             @endif
 
@@ -115,6 +139,7 @@
                 <div class="text-base font-medium text-[#123B4A]">
                     {{ Auth::user()->name }}
                 </div>
+
                 <div class="text-sm font-medium text-gray-500">
                     {{ Auth::user()->email }}
                 </div>
@@ -124,6 +149,12 @@
                 <x-responsive-nav-link :href="route('profile.edit')">
                     Profile
                 </x-responsive-nav-link>
+
+                @if (auth()->user()->role === 'cooperative' && auth()->user()->is_approved)
+                    <x-responsive-nav-link :href="route('cooperative.profile.edit')">
+                        My Cooperative Profile
+                    </x-responsive-nav-link>
+                @endif
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

@@ -8,8 +8,7 @@ use Illuminate\View\View;
 class ProductController extends Controller
 {
     /**
-     * Display all active products
-     * belonging to approved cooperatives.
+     * Display active products from approved cooperatives.
      */
     public function index(): View
     {
@@ -34,14 +33,12 @@ class ProductController extends Controller
      */
     public function show(Product $product): View
     {
-        abort_unless(
-            $product->is_active &&
-            $product->cooperative
-                ->user()
-                ->where('is_approved', true)
-                ->exists(),
-            404
-        );
+        $isAvailable = $product->is_active
+            && $product->cooperative
+            && $product->cooperative->user
+            && $product->cooperative->user->is_approved;
+
+        abort_unless($isAvailable, 404);
 
         $product->load([
             'cooperative',
