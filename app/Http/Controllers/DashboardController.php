@@ -29,7 +29,6 @@ class DashboardController extends Controller
         */
 
         if ($user->role === 'customer') {
-
             $orders = Order::where('user_id', $user->id)
                 ->with(['cooperative', 'items'])
                 ->latest()
@@ -51,7 +50,6 @@ class DashboardController extends Controller
         */
 
         if ($user->role === 'cooperative') {
-
             $cooperative = $user->cooperative;
 
             if (!$cooperative) {
@@ -62,16 +60,24 @@ class DashboardController extends Controller
                 return redirect()->route('pending');
             }
 
-            $products = Product::where('cooperative_id', $cooperative->id);
+            $products = Product::where(
+                'cooperative_id',
+                $cooperative->id
+            );
 
-            $orders = Order::where('cooperative_id', $cooperative->id)
+            $orders = Order::where(
+                'cooperative_id',
+                $cooperative->id
+            )
                 ->with(['user', 'items'])
                 ->latest()
                 ->take(5)
                 ->get();
 
-            $ordersCount = Order::where('cooperative_id', $cooperative->id)
-                ->count();
+            $ordersCount = Order::where(
+                'cooperative_id',
+                $cooperative->id
+            )->count();
 
             $productsCount = (clone $products)->count();
 
@@ -79,7 +85,10 @@ class DashboardController extends Controller
                 ->where('stock', '<', 5)
                 ->count();
 
-            $sales = Order::where('cooperative_id', $cooperative->id)
+            $sales = Order::where(
+                'cooperative_id',
+                $cooperative->id
+            )
                 ->where('status', 'delivered')
                 ->sum('subtotal');
 
@@ -101,7 +110,6 @@ class DashboardController extends Controller
 
         if ($user->role === 'admin') {
 
-            // Current month boundaries.
             $monthStart = now()->startOfMonth();
             $nextMonthStart = now()->addMonth()->startOfMonth();
 
@@ -124,13 +132,12 @@ class DashboardController extends Controller
 
             $productsCount = Product::count();
 
-            // Delivered sales across the platform.
-            $sales = Order::where('status', 'delivered')
+            // Total sales from delivered orders only.
+            $sales = (float) Order::where('status', 'delivered')
                 ->sum('subtotal');
 
-            // Platform commission: 10% of delivered sales.
-            $commission = $sales * 0.10;
-
+            // Platform commission: 10% of delivered subtotal.
+            $commission = round($sales * 0.10, 2);
 
             /*
             |--------------------------------------------------------------------------
@@ -138,17 +145,23 @@ class DashboardController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $monthlySales = Order::where('status', 'delivered')
-                ->where('created_at', '>=', $monthStart)
-                ->where('created_at', '<', $nextMonthStart)
+            // Use delivered_at because commission is earned after delivery.
+            $monthlySales = (float) Order::where('status', 'delivered')
+                ->whereNotNull('delivered_at')
+                ->where('delivered_at', '>=', $monthStart)
+                ->where('delivered_at', '<', $nextMonthStart)
                 ->sum('subtotal');
 
-            $monthlyCommission = $monthlySales * 0.10;
+            $monthlyCommission = round($monthlySales * 0.10, 2);
 
-            $monthlyOrdersCount = Order::where('created_at', '>=', $monthStart)
+            // Orders are counted by their creation date.
+            $monthlyOrdersCount = Order::where(
+                'created_at',
+                '>=',
+                $monthStart
+            )
                 ->where('created_at', '<', $nextMonthStart)
                 ->count();
-
 
             /*
             |--------------------------------------------------------------------------
@@ -156,12 +169,15 @@ class DashboardController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $pendingOrdersCount = Order::where('status', 'pending')
-                ->count();
+            $pendingOrdersCount = Order::where(
+                'status',
+                'pending'
+            )->count();
 
-            $deliveredOrdersCount = Order::where('status', 'delivered')
-                ->count();
-
+            $deliveredOrdersCount = Order::where(
+                'status',
+                'delivered'
+            )->count();
 
             /*
             |--------------------------------------------------------------------------
@@ -169,13 +185,14 @@ class DashboardController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $giftOrdersCount = Order::where('is_gift', true)
-                ->count();
+            $giftOrdersCount = Order::where(
+                'is_gift',
+                true
+            )->count();
 
             $giftOrdersPercentage = $ordersCount > 0
                 ? ($giftOrdersCount / $ordersCount) * 100
                 : 0;
-
 
             /*
             |--------------------------------------------------------------------------
@@ -183,25 +200,22 @@ class DashboardController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $orders = Order::with(['user', 'cooperative'])
+            $orders = Order::with([
+                'user',
+                'cooperative',
+            ])
                 ->latest()
                 ->take(5)
                 ->get();
-
 
             /*
             |--------------------------------------------------------------------------
             | TOP-SELLING PRODUCTS
             |--------------------------------------------------------------------------
             |
-            | A normal order item contains one product.
-            | A basket order item contains several products.
-            |
-            | We first use stock_snapshot when it contains the products
-            | and quantities saved at checkout.
-            |
-            | If no snapshot is available, we use the basket's products
-            | and their pivot quantities as a fallback.
+            | Product orders are counted directly.
+            | Basket orders use stock_snapshot when available.
+            | Older basket orders fall back to their basket products.
             |
             */
 
@@ -227,24 +241,28 @@ class DashboardController extends Controller
                 $snapshot = $item->stock_snapshot ?? [];
 
                 /*
-                 * Case 1: Use the saved stock snapshot.
+                 * Case 1: Saved stock snapshot.
                  */
-                if (!empty($snapshot)) {
+                if (is_array($snapshot) && !empty($snapshot)) {
 
                     foreach ($snapshot as $productId => $quantity) {
 
-                        // Support snapshots stored as a list of arrays.
                         if (is_array($quantity)) {
+                            // List format:
+                            // [
+                            //   ['product_id' => 1, 'quantity' => 2]
+                            // ]
 
                             $snapshotProductId = $quantity['product_id']
                                 ?? $quantity['id']
                                 ?? null;
 
-                            $snapshotQuantity = $quantity['quantity'] ?? 0;
-
+                            $snapshotQuantity = $quantity['quantity']
+                                ?? 0;
                         } else {
+                            // Map format:
+                            // [product_id => quantity]
 
-                            // Support snapshots stored as product_id => quantity.
                             $snapshotProductId = $productId;
                             $snapshotQuantity = $quantity;
                         }
@@ -259,7 +277,10 @@ class DashboardController extends Controller
                         $snapshotProductId = (int) $snapshotProductId;
                         $snapshotQuantity = (int) $snapshotQuantity;
 
-                        if ($snapshotProductId <= 0 || $snapshotQuantity <= 0) {
+                        if (
+                            $snapshotProductId <= 0 ||
+                            $snapshotQuantity <= 0
+                        ) {
                             continue;
                         }
 
@@ -271,9 +292,8 @@ class DashboardController extends Controller
                     continue;
                 }
 
-
                 /*
-                 * Case 2: Normal product order item.
+                 * Case 2: Normal product order.
                  */
                 if ($item->product_id) {
 
@@ -286,12 +306,8 @@ class DashboardController extends Controller
                     continue;
                 }
 
-
                 /*
-                 * Case 3: Basket order item without a snapshot.
-                 *
-                 * The quantity of each product in the basket is multiplied
-                 * by the number of baskets ordered.
+                 * Case 3: Basket order without a snapshot.
                  */
                 if ($item->basket_id && $item->basket) {
 
@@ -299,11 +315,13 @@ class DashboardController extends Controller
 
                         $productId = (int) $product->id;
 
-                        $quantityInsideBasket =
-                            (int) $product->pivot->quantity;
+                        $quantityInsideBasket = (int) (
+                            $product->pivot->quantity
+                        );
 
                         $totalProductQuantity =
-                            $quantityInsideBasket * (int) $item->quantity;
+                            $quantityInsideBasket
+                            * (int) $item->quantity;
 
                         $soldQuantities[$productId] =
                             ($soldQuantities[$productId] ?? 0)
@@ -312,27 +330,17 @@ class DashboardController extends Controller
                 }
             }
 
-
-            /*
-             * Sort products by units sold.
-             */
+            // Sort products by units sold, descending.
             arsort($soldQuantities);
 
-
-            /*
-             * IMPORTANT:
-             * Define $topProductIds BEFORE using it in whereIn().
-             */
+            // Keep only the five best-selling product IDs.
             $topProductIds = array_slice(
                 array_keys($soldQuantities),
                 0,
                 5
             );
 
-
-            /*
-             * Retrieve the top five products.
-             */
+            // Retrieve products and preserve their ranking.
             $topProducts = Product::whereIn('id', $topProductIds)
                 ->get()
                 ->sortBy(function ($product) use ($topProductIds) {
@@ -349,7 +357,6 @@ class DashboardController extends Controller
 
                     return $product;
                 });
-
 
             /*
             |--------------------------------------------------------------------------
@@ -368,7 +375,9 @@ class DashboardController extends Controller
                 ->select(
                     'cooperatives.id',
                     'cooperatives.name',
-                    DB::raw('SUM(orders.subtotal) as delivered_sales')
+                    DB::raw(
+                        'SUM(orders.subtotal) as delivered_sales'
+                    )
                 )
                 ->groupBy(
                     'cooperatives.id',
@@ -377,7 +386,6 @@ class DashboardController extends Controller
                 ->orderByDesc('delivered_sales')
                 ->take(5)
                 ->get();
-
 
             /*
             |--------------------------------------------------------------------------
@@ -388,7 +396,6 @@ class DashboardController extends Controller
             $topPromoCodes = PromoCode::orderByDesc('used_count')
                 ->take(5)
                 ->get();
-
 
             /*
             |--------------------------------------------------------------------------
